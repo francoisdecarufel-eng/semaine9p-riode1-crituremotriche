@@ -1,0 +1,2661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enrichir le vocabulaire (4e année) — Précision, sens et variété</title>
+
+  <!-- Police moderne et très lisible pour TNI et tablettes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & ReactDOM 18 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel Standalone -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- RÈGLE BABEL OBLIGATOIRE -->
+  <script>
+    Babel.registerPreset('react-classic', {
+      presets: [
+        [Babel.availablePresets['react'], { runtime: 'classic' }]
+      ]
+    });
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes gentlePulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.04);
+      }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+    .animate-gentle-pulse {
+      animation: gentlePulse 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-200 selection:text-indigo-950">
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react-classic">
+    const { useState, useMemo } = React;
+
+    /* ============================================================================
+       DONNÉES PÉDAGOGIQUES — FRANCOPHONE 4e ANNÉE (PFEQ)
+       ============================================================================ */
+
+    // 1A. Tableau comparatif : Mots faibles (ordinaires / passe-partout) vs Mots-trésors
+    const WEAK_VS_RICH_EXAMPLES = [
+      {
+        category: 'Verbes passe-partout',
+        weakWords: 'être, avoir, faire, dire, aller, voir, mettre, prendre',
+        richWords: 'surgir, posséder, concocter, chuchoter, se faufiler, observer, déposer, saisir',
+        tip: 'Au lieu d’utiliser toujours « faire », « dire », « aller », « être » ou « avoir », choisis un verbe qui montre l’action exacte !'
+      },
+      {
+        category: 'Noms généraux ou familiers',
+        weakWords: 'chose, affaire, truc, machin, bruit, peur, maison',
+        richWords: 'potion, grimoire, amulette, grincement, frisson, manoir, créature',
+        tip: 'Remplace les mots flous comme « chose », « affaire » ou « truc » par le nom précis de l’objet ou de l’émotion.'
+      },
+      {
+        category: 'Adjectifs ordinaires',
+        weakWords: 'beau, grand, méchant, content, triste, bon',
+        richWords: 'splendide, gigantesque, maléfique, ravi, désemparé, délicieux',
+        tip: 'Un adjectif riche donne tout de suite une couleur et une émotion à ton personnage ou à ton décor.'
+      }
+    ];
+
+    // 1B. Projecteur d'images mentales (Démonstration visuelle interactive - Onglet 1)
+    const MENTAL_IMAGE_SCENES = [
+      {
+        id: 'scene-1',
+        title: 'Scène 1 : Le couloir mystérieux',
+        weakSentence: 'L’élève va dans le corridor et fait un bruit avec son affaire.',
+        weakHighlights: ['va', 'fait un bruit', 'affaire'],
+        weakImageCaption: 'Image floue : On ne sait pas comment l’élève avance, quel son on entend, ni quel objet il tient.',
+        richSentence: 'L’élève se faufile dans le corridor et provoque un grincement avec son vieux cartable.',
+        richHighlights: ['se faufile', 'provoque un grincement', 'vieux cartable'],
+        richImageCaption: 'Image mentale nette : On voit l’élève avancer sans bruit, puis on entend la charnière ou le cuir grincer !',
+        emoji: '🎒',
+        improvements: [
+          { weak: 'va', rich: 'se faufile', pillar: 'Précision' },
+          { weak: 'fait un bruit', rich: 'provoque un grincement', pillar: 'Sens' },
+          { weak: 'affaire', rich: 'vieux cartable', pillar: 'Variété' }
+        ]
+      },
+      {
+        id: 'scene-2',
+        title: 'Scène 2 : Le laboratoire d’Halloween',
+        weakSentence: 'La sorcière a une chose dans sa grande maison et dit une formule.',
+        weakHighlights: ['a', 'chose', 'grande maison', 'dit'],
+        weakImageCaption: 'Image floue : Quel bâtiment ? Quel objet ? Parle-t-elle fort ou tout bas ?',
+        richSentence: 'La sorcière possède une potion dans son manoir et chuchote une formule.',
+        richHighlights: ['possède', 'potion', 'manoir', 'chuchote'],
+        richImageCaption: 'Image mentale nette : On visualise un château sombre, une fiole lumineuse et un murmure secret !',
+        emoji: '🧪',
+        improvements: [
+          { weak: 'a / chose', rich: 'possède / potion', pillar: 'Précision' },
+          { weak: 'grande maison', rich: 'manoir', pillar: 'Sens' },
+          { weak: 'dit', rich: 'chuchote', pillar: 'Variété' }
+        ]
+      },
+      {
+        id: 'scene-3',
+        title: 'Scène 3 : La surprise en classe',
+        weakSentence: 'Quand le directeur est à la porte, Léo a peur et regarde le truc sur le bureau.',
+        weakHighlights: ['est', 'a peur', 'regarde', 'truc'],
+        weakImageCaption: 'Image floue : Le texte répète « être » et « avoir » et utilise le mot familier « truc ».',
+        richSentence: 'Quand le directeur surgit à la porte, Léo ressent un frisson et observe le trophée sur le bureau.',
+        richHighlights: ['surgit', 'ressent un frisson', 'observe', 'trophée'],
+        richImageCaption: 'Image mentale nette : On voit l’arrivée soudaine du directeur, le petit tremblement de Léo et l’objet brillant !',
+        emoji: '🏆',
+        improvements: [
+          { weak: 'est', rich: 'surgit', pillar: 'Précision' },
+          { weak: 'a peur', rich: 'ressent un frisson', pillar: 'Sens' },
+          { weak: 'regarde / truc', rich: 'observe / trophée', pillar: 'Variété' }
+        ]
+      }
+    ];
+
+    // 1C. Mini-quiz de découverte (Onglet 1)
+    const DISCOVERY_MINI_QUIZ = [
+      {
+        id: 'dq-1',
+        question: 'Quels sont les trois éléments qui définissent un mot riche ?',
+        options: [
+          {
+            id: 'a',
+            text: 'La précision, le sens et la variété',
+            isCorrect: true,
+            feedback: 'Exactement ! Un mot riche est précis, donne du sens (une image mentale claire) et apporte de la variété.'
+          },
+          {
+            id: 'b',
+            text: 'La longueur, la couleur et la vitesse',
+            isCorrect: false,
+            feedback: 'Non ! Un mot riche n’a pas besoin d’être très long : il doit surtout être précis et varié.'
+          },
+          {
+            id: 'c',
+            text: 'Répéter souvent « truc », « affaire » et « faire »',
+            isCorrect: false,
+            feedback: 'Au contraire ! « Truc », « affaire » et « faire » sont des mots faibles passe-partout.'
+          }
+        ],
+        hint: 'Relis les trois cartes colorées dans l’encadré « Qu’est-ce qu’un mot riche ? » en haut de la page.'
+      },
+      {
+        id: 'dq-2',
+        question: 'Dans la phrase « L’élève met son affaire dans son sac », quel mot est un mot faible familier ?',
+        options: [
+          {
+            id: 'a',
+            text: 'élève',
+            isCorrect: false,
+            feedback: '« Élève » est un nom précis qui désigne la personne.'
+          },
+          {
+            id: 'b',
+            text: 'affaire',
+            isCorrect: true,
+            feedback: 'Bravo ! « Affaire » est un mot flou passe-partout. On pourrait dire « son cahier » ou « sa trousse ».'
+          },
+          {
+            id: 'c',
+            text: 'sac',
+            isCorrect: false,
+            feedback: '« Sac » désigne clairement l’objet.'
+          }
+        ],
+        hint: 'Cherche le mot qui peut vouloir dire n’importe quoi et qui ne crée pas d’image précise.'
+      },
+      {
+        id: 'dq-3',
+        question: 'Quel verbe-trésor remplace le mieux le verbe ordinaire « dire » quand on parle tout bas pour ne pas se faire entendre ?',
+        options: [
+          {
+            id: 'a',
+            text: 'hurler',
+            isCorrect: false,
+            feedback: '« Hurler » veut dire crier très fort, c’est le contraire de parler tout bas !'
+          },
+          {
+            id: 'b',
+            text: 'faire',
+            isCorrect: false,
+            feedback: '« Faire » est un verbe encore plus faible et imprécis.'
+          },
+          {
+            id: 'c',
+            text: 'chuchoter',
+            isCorrect: true,
+            feedback: 'Parfait ! « Chuchoter » précise exactement comment la personne parle : à voix très basse.'
+          }
+        ],
+        hint: 'Quel verbe signifie « parler à voix très basse à l’oreille de quelqu’un » ?'
+      }
+    ];
+
+    // 2. Histoire d'Archibald (Onglet 2 & Corrigé Onglet 3) avec adaptation dynamique Genre & Nombre des GN
+    const ARCHIBALD_SLOTS = [
+      {
+        id: 'slot-1',
+        wordClass: 'Verbe',
+        getWeak: (gn1) => (gn1.number === 's' ? 'fait' : 'font'),
+        getRich: (gn1) => (gn1.number === 's' ? 'lance' : 'lancent'),
+        baseWeak: 'fait',
+        baseRich: 'lance',
+        hint: 'Remplace le verbe passe-partout « fait » par un verbe d’action vif qui montre que le cri jaillit.',
+        mentalImage: 'On entend un cri soudain et perçant résonner dans le grenier !',
+        options: [
+          {
+            id: 'opt1',
+            base: 'lance',
+            getLabel: (gn1) => (gn1.number === 's' ? 'lance' : 'lancent'),
+            isCorrect: true
+          },
+          {
+            id: 'opt2',
+            base: 'a',
+            getLabel: (gn1) => (gn1.number === 's' ? 'a' : 'ont'),
+            isCorrect: false
+          },
+          {
+            id: 'opt3',
+            base: 'met',
+            getLabel: (gn1) => (gn1.number === 's' ? 'met' : 'mettent'),
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-2',
+        wordClass: 'Nom',
+        getWeak: () => 'cri',
+        getRich: () => 'hurlement',
+        baseWeak: 'cri',
+        baseRich: 'hurlement',
+        hint: 'Un nom très fort qui désigne un cri long, aigu et puissant.',
+        mentalImage: 'On imagine un son aigu qui fait vibrer les vitres du grenier.',
+        options: [
+          {
+            id: 'opt1',
+            base: 'bruit',
+            getLabel: () => 'bruit',
+            isCorrect: false
+          },
+          {
+            id: 'opt2',
+            base: 'hurlement',
+            getLabel: () => 'hurlement',
+            isCorrect: true
+          },
+          {
+            id: 'opt3',
+            base: 'truc',
+            getLabel: () => 'truc',
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-3',
+        wordClass: 'Verbe',
+        getWeak: (gn1) => (gn1.number === 's' ? 'prend' : 'prennent'),
+        getRich: (gn1) => (gn1.number === 's' ? 'engloutit' : 'engloutissent'),
+        baseWeak: 'prend',
+        baseRich: 'engloutit',
+        hint: 'Remplace le verbe ordinaire « prend » par un verbe expressif qui veut dire « avaler tout d’un coup ».',
+        mentalImage: 'On le voit avaler le grand bol d’un seul trait !',
+        options: [
+          {
+            id: 'opt1',
+            base: 'a',
+            getLabel: (gn1) => (gn1.number === 's' ? 'a' : 'ont'),
+            isCorrect: false
+          },
+          {
+            id: 'opt2',
+            base: 'engloutit',
+            getLabel: (gn1) => (gn1.number === 's' ? 'engloutit' : 'engloutissent'),
+            isCorrect: true
+          },
+          {
+            id: 'opt3',
+            base: 'met',
+            getLabel: (gn1) => (gn1.number === 's' ? 'met' : 'mettent'),
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-4',
+        wordClass: 'Nom',
+        getWeak: () => 'd’une chose',
+        getRich: () => 'de soupe',
+        baseWeak: 'chose',
+        baseRich: 'soupe',
+        hint: 'Remplace le mot flou « chose » par le nom précis du plat liquide préparé avec de la citrouille.',
+        mentalImage: 'On voit un grand bol fumant rempli de soupe à la citrouille périmée.',
+        options: [
+          {
+            id: 'opt1',
+            base: 'soupe',
+            getLabel: () => 'de soupe',
+            isCorrect: true
+          },
+          {
+            id: 'opt2',
+            base: 'affaire',
+            getLabel: () => 'd’affaire',
+            isCorrect: false
+          },
+          {
+            id: 'opt3',
+            base: 'machin',
+            getLabel: () => 'de machin',
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-5',
+        wordClass: 'Verbe',
+        getWeak: () => 'faire peur',
+        getRich: () => 'effrayer',
+        baseWeak: 'faire peur',
+        baseRich: 'effrayer',
+        hint: 'Un seul verbe précis qui remplace l’expression ordinaire « faire peur ».',
+        mentalImage: 'On visualise un fantôme qui essaie de provoquer un grand sursaut chez les passants !',
+        options: [
+          {
+            id: 'opt1',
+            base: 'embêter',
+            getLabel: () => 'embêter',
+            isCorrect: false
+          },
+          {
+            id: 'opt2',
+            base: 'effrayer',
+            getLabel: () => 'effrayer',
+            isCorrect: true
+          },
+          {
+            id: 'opt3',
+            base: 'voir',
+            getLabel: () => 'voir',
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-6',
+        wordClass: 'Verbe',
+        getWeak: (_gn1, gnKid) => (gnKid.number === 's' ? 'regarde' : 'regardent'),
+        getRich: (_gn1, gnKid) => (gnKid.number === 's' ? 'dévisage' : 'dévisagent'),
+        baseWeak: 'regarde',
+        baseRich: 'dévisage',
+        hint: 'Un verbe précis qui veut dire « regarder avec insistance de la tête aux pieds ».',
+        mentalImage: 'On voit un regard moqueur qui examine le costume de haut en bas.',
+        options: [
+          {
+            id: 'opt1',
+            base: 'voit',
+            getLabel: (_gn1, gnKid) => (gnKid.number === 's' ? 'voit' : 'voient'),
+            isCorrect: false
+          },
+          {
+            id: 'opt2',
+            base: 'dévisage',
+            getLabel: (_gn1, gnKid) => (gnKid.number === 's' ? 'dévisage' : 'dévisagent'),
+            isCorrect: true
+          },
+          {
+            id: 'opt3',
+            base: 'aperçoit',
+            getLabel: (_gn1, gnKid) => (gnKid.number === 's' ? 'aperçoit' : 'aperçoivent'),
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-7',
+        wordClass: 'Verbe',
+        getWeak: (_gn1, gnKid) => (gnKid.number === 's' ? 'dit' : 'disent'),
+        getRich: (_gn1, gnKid) => (gnKid.number === 's' ? 'déclare' : 'déclarent'),
+        baseWeak: 'dit',
+        baseRich: 'déclare',
+        hint: 'Remplace le verbe ordinaire « dit » par un verbe de parole qui montre un ton assuré.',
+        mentalImage: 'On entend une voix moqueuse qui prononce sa critique bien fort.',
+        options: [
+          {
+            id: 'opt1',
+            base: 'parle',
+            getLabel: (_gn1, gnKid) => (gnKid.number === 's' ? 'parle' : 'parlent'),
+            isCorrect: false
+          },
+          {
+            id: 'opt2',
+            base: 'déclare',
+            getLabel: (_gn1, gnKid) => (gnKid.number === 's' ? 'déclare' : 'déclarent'),
+            isCorrect: true
+          },
+          {
+            id: 'opt3',
+            base: 'fait',
+            getLabel: (_gn1, gnKid) => (gnKid.number === 's' ? 'fait' : 'font'),
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-8',
+        wordClass: 'Nom',
+        getWeak: (_gn1, _gnKid, gnSheet) => {
+          if (gnSheet.gender === 'm' && gnSheet.number === 's') return 'un truc';
+          if (gnSheet.gender === 'f' && gnSheet.number === 's') return 'une chose';
+          if (gnSheet.gender === 'm' && gnSheet.number === 'p') return 'des trucs';
+          return 'des choses';
+        },
+        getRich: (_gn1, _gnKid, gnSheet) => {
+          if (gnSheet.gender === 'm' && gnSheet.number === 's') return 'un drap';
+          if (gnSheet.gender === 'f' && gnSheet.number === 's') return 'une nappe';
+          if (gnSheet.gender === 'm' && gnSheet.number === 'p') return 'des draps';
+          return 'des nappes';
+        },
+        baseWeak: 'truc',
+        baseRich: 'drap',
+        hint: 'Remplace le mot familier « truc » par le nom exact du tissu blanc utilisé pour le déguisement.',
+        mentalImage: 'On visualise tout de suite un grand drap blanc percé de deux trous.',
+        options: [
+          {
+            id: 'opt1',
+            base: 'drap',
+            getLabel: (_gn1, _gnKid, gnSheet) => {
+              if (gnSheet.gender === 'm' && gnSheet.number === 's') return 'un drap';
+              if (gnSheet.gender === 'f' && gnSheet.number === 's') return 'une nappe';
+              if (gnSheet.gender === 'm' && gnSheet.number === 'p') return 'des draps';
+              return 'des nappes';
+            },
+            isCorrect: true
+          },
+          {
+            id: 'opt2',
+            base: 'machin',
+            getLabel: (_gn1, _gnKid, gnSheet) => (gnSheet.number === 's' ? 'un machin' : 'des machins'),
+            isCorrect: false
+          },
+          {
+            id: 'opt3',
+            base: 'objet',
+            getLabel: (_gn1, _gnKid, gnSheet) => (gnSheet.number === 's' ? 'un objet' : 'des objets'),
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-9',
+        wordClass: 'Nom',
+        getWeak: () => 'l’affaire la moins originale',
+        getRich: () => 'le déguisement le moins original',
+        baseWeak: 'affaire',
+        baseRich: 'déguisement',
+        hint: 'Remplace le mot familier « affaire » par le nom précis qui désigne un costume d’Halloween.',
+        mentalImage: 'On comprend tout de suite qu’elle critique son costume d’Halloween.',
+        options: [
+          {
+            id: 'opt1',
+            base: 'déguisement',
+            getLabel: () => 'le déguisement le moins original',
+            isCorrect: true
+          },
+          {
+            id: 'opt2',
+            base: 'truc',
+            getLabel: () => 'le truc le moins original',
+            isCorrect: false
+          },
+          {
+            id: 'opt3',
+            base: 'chose',
+            getLabel: () => 'la chose la moins originale',
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-10',
+        wordClass: 'Verbe',
+        getWeak: (gn1) => (gn1.number === 's' ? 'va' : 'vont'),
+        getRich: (gn1) => (gn1.number === 's' ? 'avance' : 'avancent'),
+        baseWeak: 'va',
+        baseRich: 'avance',
+        hint: 'Remplace le verbe passe-partout « va » par un verbe précis qui montre sa progression vers le concours.',
+        mentalImage: 'On imagine une démarche lente et découragée vers l’estrade du concours.',
+        options: [
+          {
+            id: 'opt1',
+            base: 'est',
+            getLabel: (gn1) => (gn1.number === 's' ? 'est' : 'sont'),
+            isCorrect: false
+          },
+          {
+            id: 'opt2',
+            base: 'avance',
+            getLabel: (gn1) => (gn1.number === 's' ? 'avance' : 'avancent'),
+            isCorrect: true
+          },
+          {
+            id: 'opt3',
+            base: 'fait',
+            getLabel: (gn1) => (gn1.number === 's' ? 'fait' : 'font'),
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-11',
+        wordClass: 'Nom',
+        getWeak: (_gn1, _gnKid, _gnSheet, gnBag) => {
+          if (gnBag.gender === 'm' && gnBag.number === 's') return 'un énorme machin';
+          if (gnBag.gender === 'f' && gnBag.number === 's') return 'une énorme chose';
+          if (gnBag.gender === 'm' && gnBag.number === 'p') return 'd’énormes machins';
+          return 'd’énormes choses';
+        },
+        getRich: (_gn1, _gnKid, _gnSheet, gnBag) => {
+          if (gnBag.gender === 'm' && gnBag.number === 's') return 'un énorme sac';
+          if (gnBag.gender === 'f' && gnBag.number === 's') return 'une énorme besace';
+          if (gnBag.gender === 'm' && gnBag.number === 'p') return 'd’énormes sacs';
+          return 'd’énormes besaces';
+        },
+        baseWeak: 'machin',
+        baseRich: 'sac',
+        hint: 'Remplace le mot familier « machin » par le nom précis du contenant rempli de friandises.',
+        mentalImage: 'On visualise un grand sac rempli à ras bord de bonbons d’Halloween !',
+        options: [
+          {
+            id: 'opt1',
+            base: 'sac',
+            getLabel: (_gn1, _gnKid, _gnSheet, gnBag) => {
+              if (gnBag.gender === 'm' && gnBag.number === 's') return 'un énorme sac';
+              if (gnBag.gender === 'f' && gnBag.number === 's') return 'une énorme besace';
+              if (gnBag.gender === 'm' && gnBag.number === 'p') return 'd’énormes sacs';
+              return 'd’énormes besaces';
+            },
+            isCorrect: true
+          },
+          {
+            id: 'opt2',
+            base: 'truc',
+            getLabel: (_gn1, _gnKid, _gnSheet, gnBag) => (gnBag.number === 's' ? 'un énorme truc' : 'd’énormes trucs'),
+            isCorrect: false
+          },
+          {
+            id: 'opt3',
+            base: 'affaire',
+            getLabel: (_gn1, _gnKid, _gnSheet, gnBag) => (gnBag.number === 's' ? 'une énorme affaire' : 'd’énormes affaires'),
+            isCorrect: false
+          }
+        ]
+      },
+      {
+        id: 'slot-12',
+        wordClass: 'Verbe',
+        getWeak: (gn1) => (gn1.number === 's' ? 'mange' : 'mangent'),
+        getRich: (gn1) => (gn1.number === 's' ? 'croque' : 'croquent'),
+        baseWeak: 'mange',
+        baseRich: 'croque',
+        hint: 'Remplace le verbe général « mange » par un verbe précis qui fait entendre le bruit de la pomme d’amour.',
+        mentalImage: 'On entend le craquement sucré de la pomme d’amour sous ses dents !',
+        options: [
+          {
+            id: 'opt1',
+            base: 'prend',
+            getLabel: (gn1) => (gn1.number === 's' ? 'prend' : 'prennent'),
+            isCorrect: false
+          },
+          {
+            id: 'opt2',
+            base: 'croque',
+            getLabel: (gn1) => (gn1.number === 's' ? 'croque' : 'croquent'),
+            isCorrect: true
+          },
+          {
+            id: 'opt3',
+            base: 'a',
+            getLabel: (gn1) => (gn1.number === 's' ? 'a' : 'ont'),
+            isCorrect: false
+          }
+        ]
+      }
+    ];
+
+    // Moteur d'accords grammaticaux selon le genre et le nombre des GN
+    function getGrammarForms(gnHero, gnMirror, gnSheet, gnKidStreet, gnBag) {
+      const hero = {
+        name:
+          gnHero.gender === 'm' && gnHero.number === 's'
+            ? 'Archibald'
+            : gnHero.gender === 'f' && gnHero.number === 's'
+              ? 'Archibaldine'
+              : gnHero.gender === 'm' && gnHero.number === 'p'
+                ? 'Archibald et Léo'
+                : 'Archibaldine et Clara',
+        ghostGN:
+          gnHero.gender === 'm' && gnHero.number === 's'
+            ? 'le jeune fantôme'
+            : gnHero.gender === 'f' && gnHero.number === 's'
+              ? 'la jeune revenante'
+              : gnHero.gender === 'm' && gnHero.number === 'p'
+                ? 'les jeunes fantômes'
+                : 'les jeunes revenantes',
+        pronIl:
+          gnHero.gender === 'm'
+            ? gnHero.number === 's'
+              ? 'il'
+              : 'ils'
+            : gnHero.number === 's'
+              ? 'elle'
+              : 'elles',
+        pronIlCap:
+          gnHero.gender === 'm'
+            ? gnHero.number === 's'
+              ? 'Il'
+              : 'Ils'
+            : gnHero.number === 's'
+              ? 'Elle'
+              : 'Elles',
+        auxEtre: gnHero.number === 's' ? 'est' : 'sont',
+        ppDevenu:
+          gnHero.gender === 'm'
+            ? gnHero.number === 's'
+              ? 'devenu'
+              : 'devenus'
+            : gnHero.number === 's'
+              ? 'devenue'
+              : 'devenues',
+        adjVisible: gnHero.number === 's' ? 'visible' : 'visibles',
+        adjFini: gnHero.number === 's' ? 'Fini' : 'Finis',
+        detCorps: gnHero.number === 's' ? 'son' : 'leurs',
+        adjTransparent: gnHero.number === 's' ? 'transparent' : 'transparents',
+        vRessemble: gnHero.number === 's' ? 'ressemble' : 'ressemblent',
+        detKid: gnHero.number === 'p' ? 'des' : gnHero.gender === 'm' ? 'un' : 'une',
+        nounKid:
+          gnHero.gender === 'm' && gnHero.number === 's'
+            ? 'garçon'
+            : gnHero.gender === 'f' && gnHero.number === 's'
+              ? 'fille'
+              : gnHero.gender === 'm' && gnHero.number === 'p'
+                ? 'garçons'
+                : 'filles',
+        adjOrdinaire: gnHero.number === 's' ? 'ordinaire' : 'ordinaires',
+        ppCache:
+          gnHero.gender === 'm'
+            ? gnHero.number === 's'
+              ? 'caché'
+              : 'cachés'
+            : gnHero.number === 's'
+              ? 'cachée'
+              : 'cachées',
+        adjDesempare:
+          gnHero.gender === 'm'
+            ? gnHero.number === 's'
+              ? 'Désemparé'
+              : 'Désemparés'
+            : gnHero.number === 's'
+              ? 'Désemparée'
+              : 'Désemparées',
+        vTente: gnHero.number === 's' ? 'tente' : 'tentent',
+        adjInvisible: gnHero.number === 's' ? 'invisible' : 'invisibles',
+        vSaute: gnHero.number === 's' ? 'saute' : 'sautent',
+        vEssaie: gnHero.number === 's' ? 'essaie' : 'essaient',
+        vSeCogne: gnHero.number === 's' ? 'se cogne' : 'se cognent',
+        adjTriste: gnHero.number === 's' ? 'Triste' : 'Tristes',
+        vSort: gnHero.number === 's' ? 'sort' : 'sortent',
+        vBondit: gnHero.number === 's' ? 'bondit' : 'bondissent',
+        pronObjDirect: gnHero.number === 'p' ? 'les' : gnHero.gender === 'm' ? 'le' : 'la',
+        pronObjIndirect: gnHero.number === 's' ? 'lui' : 'leur',
+        adjHumilie:
+          gnHero.gender === 'm'
+            ? gnHero.number === 's'
+              ? 'Humilié'
+              : 'Humiliés'
+            : gnHero.number === 's'
+              ? 'Humiliée'
+              : 'Humiliées',
+        detSaLeur: gnHero.number === 's' ? 'sa' : 'leur',
+        detSonLeur: gnHero.number === 's' ? 'son' : 'leur',
+        juryAcclame: gnHero.number === 's' ? 'l’acclame' : 'les acclame',
+        pronChez:
+          gnHero.gender === 'm'
+            ? gnHero.number === 's'
+              ? 'lui'
+              : 'eux'
+            : gnHero.number === 's'
+              ? 'elle'
+              : 'elles'
+      };
+
+      const mirror = {
+        phrase:
+          gnMirror.gender === 'm' && gnMirror.number === 's'
+            ? 'le miroir poussiéreux'
+            : gnMirror.gender === 'f' && gnMirror.number === 's'
+              ? 'la glace poussiéreuse'
+              : gnMirror.gender === 'm' && gnMirror.number === 'p'
+                ? 'les miroirs poussiéreux'
+                : 'les glaces poussiéreuses'
+      };
+
+      const sheet = {
+        phrase1:
+          gnSheet.gender === 'm' && gnSheet.number === 's'
+            ? 'un vieux drap blanc'
+            : gnSheet.gender === 'f' && gnSheet.number === 's'
+              ? 'une vieille nappe blanche'
+              : gnSheet.gender === 'm' && gnSheet.number === 'p'
+                ? 'de vieux draps blancs'
+                : 'de vieilles nappes blanches',
+        phrase2:
+          gnSheet.gender === 'm' && gnSheet.number === 's'
+            ? 'un drap'
+            : gnSheet.gender === 'f' && gnSheet.number === 's'
+              ? 'une nappe'
+              : gnSheet.gender === 'm' && gnSheet.number === 'p'
+                ? 'des draps'
+                : 'des nappes'
+      };
+
+      const kidStreet = {
+        phraseCap:
+          gnKidStreet.gender === 'f' && gnKidStreet.number === 's'
+            ? 'Une fillette'
+            : gnKidStreet.gender === 'm' && gnKidStreet.number === 's'
+              ? 'Un garçonnet'
+              : gnKidStreet.gender === 'f' && gnKidStreet.number === 'p'
+                ? 'Des fillettes'
+                : 'Des garçonnets'
+      };
+
+      const bag = {
+        phrase:
+          gnBag.gender === 'm' && gnBag.number === 's'
+            ? 'un énorme sac de friandises'
+            : gnBag.gender === 'f' && gnBag.number === 's'
+              ? 'une énorme besace de friandises'
+              : gnBag.gender === 'm' && gnBag.number === 'p'
+                ? 'd’énormes sacs de friandises'
+                : 'd’énormes besaces de friandises'
+      };
+
+      return { hero, mirror, sheet, kidStreet, bag };
+    }
+
+    // 3. Les 20 mots exacts de la fiche pour l'activité « À toi de jouer ! » (Onglet 3)
+    const SORTING_WORDS_DATA = [
+      { id: 'w1', word: 'se faufiler', category: 'rich', pairWord: 'aller', clue: 'Verbe précis : se glisser discrètement.' },
+      { id: 'w2', word: 'chose', category: 'weak', pairWord: 'potion', clue: 'Mot passe-partout très flou qui peut désigner n’importe quoi.' },
+      { id: 'w3', word: 'beau', category: 'weak', pairWord: 'splendide', clue: 'Adjectif ordinaire utilisé très souvent.' },
+      { id: 'w4', word: 'concocter', category: 'rich', pairWord: 'faire', clue: 'Verbe expressif : préparer avec soin un mélange.' },
+      { id: 'w5', word: 'potion', category: 'rich', pairWord: 'chose', clue: 'Nom précis désignant un breuvage magique.' },
+      { id: 'w6', word: 'aller', category: 'weak', pairWord: 'se faufiler', clue: 'Verbe très général qui ne précise pas la manière de se déplacer.' },
+      { id: 'w7', word: 'dire', category: 'weak', pairWord: 'chuchoter', clue: 'Verbe ordinaire qui ne précise pas le ton de la voix.' },
+      { id: 'w8', word: 'grincement', category: 'rich', pairWord: 'bruit', clue: 'Nom précis qui décrit le son aigu d’une porte ou du bois.' },
+      { id: 'w9', word: 'frisson', category: 'rich', pairWord: 'peur', clue: 'Nom précis évoquant un léger tremblement.' },
+      { id: 'w10', word: 'méchant', category: 'weak', pairWord: 'maléfique', clue: 'Adjectif simple et ordinaire.' },
+      { id: 'w11', word: 'maléfique', category: 'rich', pairWord: 'méchant', clue: 'Adjectif riche lié aux sortilèges et à la magie noire.' },
+      { id: 'w12', word: 'maison', category: 'weak', pairWord: 'manoir', clue: 'Nom ordinaire et général pour une habitation.' },
+      { id: 'w13', word: 'faire', category: 'weak', pairWord: 'concocter', clue: 'Verbe passe-partout à remplacer par un verbe d’action précis.' },
+      { id: 'w14', word: 'splendide', category: 'rich', pairWord: 'beau', clue: 'Adjectif riche qui exprime une grande beauté.' },
+      { id: 'w15', word: 'bruit', category: 'weak', pairWord: 'grincement', clue: 'Nom général qui ne dit pas quel son on entend.' },
+      { id: 'w16', word: 'chuchoter', category: 'rich', pairWord: 'dire', clue: 'Verbe précis : parler à voix très basse.' },
+      { id: 'w17', word: 'manoir', category: 'rich', pairWord: 'maison', clue: 'Nom précis désignant une grande demeure ancienne.' },
+      { id: 'w18', word: 'regarder', category: 'weak', pairWord: 'observer', clue: 'Verbe courant et peu nuancé.' },
+      { id: 'w19', word: 'observer', category: 'rich', pairWord: 'regarder', clue: 'Verbe précis : regarder avec attention et curiosité.' },
+      { id: 'w20', word: 'peur', category: 'weak', pairWord: 'frisson', clue: 'Mot général pour une émotion, moins imagé que « frisson ».' }
+    ];
+
+    // 4. Exercice QCM contextualisé à l'école (Onglet 4)
+    const SCHOOL_QCM_QUESTIONS = [
+      {
+        id: 'qcm-1',
+        context: "À la bibliothèque de l'école",
+        sentenceBefore: "Pendant la période de lecture silencieuse, Léa ",
+        weakTarget: "prend",
+        sentenceAfter: " un gros roman illustré sur l'étagère du haut.",
+        question: "Quel mot-trésor remplace le mieux le verbe ordinaire « prend » pour créer une image précise ?",
+        options: [
+          { id: 'a', text: "saisit", isCorrect: true, explanation: "« Saisit » montre un geste précis et décidé avec la main !" },
+          { id: 'b', text: "fait", isCorrect: false, explanation: "« Fait » est encore plus flou que « prend »." },
+          { id: 'c', text: "met", isCorrect: false, explanation: "« Met » ne décrit pas l'action d'attraper le livre." },
+          { id: 'd', text: "a", isCorrect: false, explanation: "Le verbe « avoir » est un verbe terne qui ne montre aucune action." }
+        ],
+        hint: "Imagine le mouvement précis de la main de Léa qui attrape le livre sur l'étagère."
+      },
+      {
+        id: 'qcm-2',
+        context: "En cours de sciences",
+        sentenceBefore: "L'enseignante demande aux équipes de ranger le ",
+        weakTarget: "truc",
+        sentenceAfter: " qui sert à observer les insectes de près.",
+        question: "Quel nom précis remplace le mot familier « truc » ?",
+        options: [
+          { id: 'a', text: "machin", isCorrect: false, explanation: "« Machin » est aussi un mot familier et imprécis." },
+          { id: 'b', text: "affaire", isCorrect: false, explanation: "« Affaire » est un mot passe-partout qui ne nomme pas l'objet." },
+          { id: 'c', text: "microscope", isCorrect: true, explanation: "Excellent ! Le nom exact « microscope » permet de voir immédiatement l'instrument scientifique." },
+          { id: 'd', text: "objet", isCorrect: false, explanation: "« Objet » reste trop général : on ne sait pas de quel outil il s'agit." }
+        ],
+        hint: "Quel instrument utilise-t-on en sciences pour grossir de minuscules insectes ?"
+      },
+      {
+        id: 'qcm-3',
+        context: "Dans la cour de récréation",
+        sentenceBefore: "Dès que la cloche sonne, les élèves de 4e année ",
+        weakTarget: "vont",
+        sentenceAfter: " vers le terrain de soccer.",
+        question: "Quel verbe d'action rend la scène vivante et dynamique ?",
+        options: [
+          { id: 'a', text: "sont", isCorrect: false, explanation: "« Sont » est un verbe d'état qui ne montre aucun déplacement." },
+          { id: 'b', text: "bondissent", isCorrect: true, explanation: "Bravo ! « Bondissent » montre toute l'énergie et l'enthousiasme des élèves à la récréation." },
+          { id: 'c', text: "font", isCorrect: false, explanation: "« Font » n'est pas un verbe de déplacement." },
+          { id: 'd', text: "passent", isCorrect: false, explanation: "« Passent » est assez neutre et manque d'énergie." }
+        ],
+        hint: "Pense à l'énergie des élèves qui sautent de joie quand la récréation commence !"
+      },
+      {
+        id: 'qcm-4',
+        context: "En arts plastiques",
+        sentenceBefore: "Samia a peint une ",
+        weakTarget: "belle",
+        sentenceAfter: " murale remplie de couleurs éclatantes dans le corridor.",
+        question: "Quel adjectif riche exprime l'admiration de toute l'école ?",
+        options: [
+          { id: 'a', text: "correcte", isCorrect: false, explanation: "« Correcte » est très faible et peu enthousiaste." },
+          { id: 'b', text: "ordinaire", isCorrect: false, explanation: "« Ordinaire » veut dire banal, le contraire d'une œuvre remarquable." },
+          { id: 'c', text: "grandiose", isCorrect: true, explanation: "Superbe choix ! « Grandiose » évoque une œuvre impressionnante et magnifique." },
+          { id: 'd', text: "petite", isCorrect: false, explanation: "« Petite » indique seulement la taille, pas la beauté de la murale." }
+        ],
+        hint: "Cherche un adjectif fort qui montre que la murale est immense et magnifique."
+      },
+      {
+        id: 'qcm-5',
+        context: "À l'exposition orale en classe",
+        sentenceBefore: "Malgré son trac devant le groupe, Noah ",
+        weakTarget: "dit",
+        sentenceAfter: " son poème avec une voix claire et assurée.",
+        question: "Quel verbe précis convient le mieux pour présenter un poème devant la classe ?",
+        options: [
+          { id: 'a', text: "récite", isCorrect: true, explanation: "Exactement ! On « récite » un poème : c'est le mot juste pour ce contexte scolaire." },
+          { id: 'b', text: "grogne", isCorrect: false, explanation: "« Grogne » montrerait qu'il est de mauvaise humeur, ce qui contredit « voix claire »." },
+          { id: 'c', text: "marmonne", isCorrect: false, explanation: "« Marmonne » signifie parler entre ses dents de façon incompréhensible." },
+          { id: 'd', text: "fait", isCorrect: false, explanation: "« Fait » est un verbe passe-partout imprécis." }
+        ],
+        hint: "Quel verbe utilise-t-on spécialement quand on dit un texte ou un poème appris par cœur ?"
+      }
+    ];
+
+    /* ============================================================================
+       COMPOSANT PRINCIPAL DE L'APPLICATION
+       ============================================================================ */
+    function App() {
+      // Navigation principale par onglets
+      const [activeTab, setActiveTab] = useState('tab1');
+
+      // État de gamification global
+      const [discoveredTreasures, setDiscoveredTreasures] = useState({});
+
+      const unlockTreasure = (key) => {
+        setDiscoveredTreasures((prev) => {
+          if (prev[key]) return prev;
+          return { ...prev, [key]: true };
+        });
+      };
+
+      const totalTreasuresCount = Object.keys(discoveredTreasures).length;
+
+      // --------------------------------------------------------------------------
+      // ÉTATS ONGLET 1 : PROJECTEUR D'IMAGES MENTALES & MINI-QUIZ DÉCOUVERTE
+      // --------------------------------------------------------------------------
+      const [activeSceneIdx, setActiveSceneIdx] = useState(0);
+      const [sceneMode, setSceneMode] = useState('weak');
+      const currentScene = MENTAL_IMAGE_SCENES[activeSceneIdx];
+
+      const [discQuizIdx, setDiscQuizIdx] = useState(0);
+      const [discSelectedOpt, setDiscSelectedOpt] = useState(null);
+      const [discShowHint, setDiscShowHint] = useState(false);
+      const [discScore, setDiscScore] = useState(0);
+      const [discCompleted, setDiscCompleted] = useState(false);
+
+      const currentDiscQuestion = DISCOVERY_MINI_QUIZ[discQuizIdx];
+
+      const handleDiscSelect = (option) => {
+        if (discSelectedOpt) return;
+        setDiscSelectedOpt(option);
+        if (option.isCorrect) {
+          setDiscScore((prev) => prev + 1);
+          unlockTreasure(`disc-${discQuizIdx}`);
+        }
+      };
+
+      const handleDiscNext = () => {
+        setDiscSelectedOpt(null);
+        setDiscShowHint(false);
+        if (discQuizIdx < DISCOVERY_MINI_QUIZ.length - 1) {
+          setDiscQuizIdx((prev) => prev + 1);
+        } else {
+          setDiscCompleted(true);
+        }
+      };
+
+      const handleDiscRestart = () => {
+        setDiscQuizIdx(0);
+        setDiscSelectedOpt(null);
+        setDiscShowHint(false);
+        setDiscScore(0);
+        setDiscCompleted(false);
+      };
+
+      // --------------------------------------------------------------------------
+      // ÉTATS ONGLET 2 : HISTOIRE D'ARCHIBALD & ADAPTATION GENRE/NOMBRE DES GN
+      // --------------------------------------------------------------------------
+      const storySlots = ARCHIBALD_SLOTS;
+
+      const [gnHero, setGnHero] = useState({ gender: 'm', number: 's' });
+      const [gnMirror, setGnMirror] = useState({ gender: 'm', number: 's' });
+      const [gnSheet, setGnSheet] = useState({ gender: 'm', number: 's' });
+      const [gnKidStreet, setGnKidStreet] = useState({ gender: 'f', number: 's' });
+      const [gnBag, setGnBag] = useState({ gender: 'm', number: 's' });
+      const [highlightAgreements, setHighlightAgreements] = useState(true);
+
+      const grammar = useMemo(
+        () => getGrammarForms(gnHero, gnMirror, gnSheet, gnKidStreet, gnBag),
+        [gnHero, gnMirror, gnSheet, gnKidStreet, gnBag]
+      );
+
+      const [highlightWeakWordsTab2, setHighlightWeakWordsTab2] = useState(false);
+
+      const handleResetStory = () => {
+        setHighlightWeakWordsTab2(false);
+        setHighlightAgreements(true);
+        setGnHero({ gender: 'm', number: 's' });
+        setGnMirror({ gender: 'm', number: 's' });
+        setGnSheet({ gender: 'm', number: 's' });
+        setGnKidStreet({ gender: 'f', number: 's' });
+        setGnBag({ gender: 'm', number: 's' });
+      };
+
+      // --------------------------------------------------------------------------
+      // ÉTATS ONGLET 3 : EMBELLIR L'HISTOIRE (CHOIX DES MOTS RICHES)
+      // --------------------------------------------------------------------------
+      const [tab3StoryChoices, setTab3StoryChoices] = useState({});
+      const [tab3StoryChecked, setTab3StoryChecked] = useState(false);
+      const [tab3HintSlotId, setTab3HintSlotId] = useState(null);
+
+      const allRichWordsBank = useMemo(
+        () => storySlots.map((s) => ({
+          base: s.baseRich,
+          label: s.getRich(gnHero, gnKidStreet, gnSheet, gnBag)
+        })),
+        [storySlots, gnHero, gnKidStreet, gnSheet, gnBag]
+      );
+
+      const tab3StoryScore = useMemo(() => {
+        return storySlots.filter((s) => tab3StoryChoices[s.id] === s.baseRich).length;
+      }, [storySlots, tab3StoryChoices]);
+
+      const handleTab3SelectChange = (slotId, chosenBase) => {
+        setTab3StoryChoices((prev) => ({ ...prev, [slotId]: chosenBase }));
+        setTab3StoryChecked(false);
+        setTab3HintSlotId(null);
+        const slotObj = storySlots.find((s) => s.id === slotId);
+        if (slotObj && slotObj.baseRich === chosenBase) {
+          unlockTreasure(`tab3-story-${slotId}`);
+        }
+      };
+
+      const handleTab3Hint = () => {
+        const nextMissing = storySlots.find((s) => tab3StoryChoices[s.id] !== s.baseRich);
+        if (nextMissing) {
+          setTab3HintSlotId(nextMissing.id);
+        } else {
+          setTab3HintSlotId('done');
+        }
+      };
+
+      const handleFillTab3StoryAnswerKey = () => {
+        const filled = {};
+        storySlots.forEach((s) => {
+          filled[s.id] = s.baseRich;
+          unlockTreasure(`tab3-story-${s.id}`);
+        });
+        setTab3StoryChoices(filled);
+        setTab3StoryChecked(true);
+        setTab3HintSlotId(null);
+      };
+
+      const handleResetTab3Story = () => {
+        setTab3StoryChoices({});
+        setTab3StoryChecked(false);
+        setTab3HintSlotId(null);
+      };
+
+      // --------------------------------------------------------------------------
+      // ÉTATS ONGLET 4 : CORRIGÉ (CAHIER DE L'ÉCRIVAIN) & CLASSEMENT DES 20 MOTS
+      // --------------------------------------------------------------------------
+      const [showStoryAnswerKey, setShowStoryAnswerKey] = useState(true);
+      const [selectedWordId, setSelectedWordId] = useState(null);
+      const [placements, setPlacements] = useState({});
+      const [sortingChecked, setSortingChecked] = useState(false);
+      const [sortingHintWord, setSortingHintWord] = useState(null);
+
+      // Helper de rendu pour les mots/GN qui s'accordent dynamiquement
+      const renderGram = (text, isModified) => {
+        if (!highlightAgreements || !isModified) {
+          return <span>{text}</span>;
+        }
+        return (
+          <span
+            title="Accord adapté automatiquement selon le genre et le nombre du GN"
+            className="px-1.5 py-0.5 rounded-lg bg-sky-100 text-sky-950 font-extrabold border-b-2 border-sky-500 transition-colors"
+          >
+            {text}
+          </span>
+        );
+      };
+
+      // Helper de rendu pour un emplacement de mot faible/riche dans l'histoire d'Archibald
+      const renderStorySlotToken = (slotId, mode = 'tab2') => {
+        const slot = storySlots.find((s) => s.id === slotId);
+        if (!slot) return null;
+
+        const weakLabel = slot.getWeak(gnHero, gnKidStreet, gnSheet, gnBag);
+        const richLabel = slot.getRich(gnHero, gnKidStreet, gnSheet, gnBag);
+
+        if (mode === 'tab2') {
+          if (!highlightWeakWordsTab2) {
+            return <span>{weakLabel}</span>;
+          }
+
+          return (
+            <span
+              title="Mot pauvre (familier ou ordinaire) à enrichir dans l'onglet 3"
+              className="inline-block mx-1 px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-950 font-extrabold border-b-2 border-amber-400 transition-colors"
+            >
+              {weakLabel}
+            </span>
+          );
+        }
+
+        if (mode === 'tab3-interactive') {
+          const chosenBase = tab3StoryChoices[slot.id] || '';
+          const isCorrect = chosenBase === slot.baseRich;
+          const isHinted = tab3HintSlotId === slot.id;
+
+          let selectStyle = 'bg-white border-indigo-400 text-indigo-950';
+          if (tab3StoryChecked) {
+            selectStyle = isCorrect
+              ? 'bg-emerald-100 border-emerald-600 text-emerald-950'
+              : 'bg-rose-100 border-rose-500 text-rose-950';
+          } else if (chosenBase) {
+            selectStyle = 'bg-indigo-50 border-indigo-600 text-indigo-950';
+          }
+
+          return (
+            <span
+              className={`inline-flex flex-wrap items-center gap-1.5 mx-1.5 my-1 px-2.5 py-0.5 rounded-2xl bg-white border shadow-sm align-middle ${
+                isHinted ? 'border-amber-500 ring-4 ring-amber-200' : 'border-slate-300'
+              }`}
+            >
+              <span className="text-sm sm:text-base font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-lg line-through">
+                {weakLabel}
+              </span>
+              <span className="text-slate-400 text-sm">➡️</span>
+              <select
+                aria-label={`Choisir un mot riche pour remplacer ${weakLabel}`}
+                value={chosenBase}
+                onChange={(e) => handleTab3SelectChange(slot.id, e.target.value)}
+                className={`px-2.5 py-0.5 rounded-xl border-2 font-extrabold text-base sm:text-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-300 ${selectStyle}`}
+              >
+                <option value="">-- mot riche --</option>
+                {allRichWordsBank.map((item) => (
+                  <option key={item.base} value={item.base}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              {tab3StoryChecked && (
+                <span className="text-base">{isCorrect ? '🟢' : '🔴'}</span>
+              )}
+            </span>
+          );
+        }
+
+        if (mode === 'tab3-preview') {
+          const chosenBase = tab3StoryChoices[slot.id] || '';
+          const chosenOpt = slot.options.find((o) => o.base === chosenBase);
+          const displayWord = chosenOpt ? chosenOpt.getLabel(gnHero, gnKidStreet, gnSheet, gnBag) : weakLabel;
+          const isEnriched = Boolean(chosenOpt);
+
+          return (
+            <span
+              className={`px-2 py-0.5 rounded-lg font-extrabold ${
+                isEnriched
+                  ? 'bg-emerald-100 text-emerald-950 border-b-2 border-emerald-500'
+                  : 'bg-amber-100 text-amber-950'
+              }`}
+            >
+              {displayWord}
+            </span>
+          );
+        }
+
+        return (
+          <span
+            className="inline-flex items-baseline gap-1.5 mx-1.5 my-0.5 px-3 py-0.5 rounded-xl bg-emerald-600 text-white font-extrabold shadow-sm"
+            title={`Remplace le mot pauvre « ${weakLabel} »`}
+          >
+            <span>{richLabel}</span>
+            <span className="text-xs font-normal text-emerald-100 line-through">
+              ({weakLabel})
+            </span>
+          </span>
+        );
+      };
+
+      // Rendu complet des 5 paragraphes de l'histoire d'Archibald avec accords dynamiques
+      const renderArchibaldParagraphs = (mode) => {
+        const heroChanged = gnHero.gender !== 'm' || gnHero.number !== 's';
+        const mirrorChanged = gnMirror.gender !== 'm' || gnMirror.number !== 's';
+        const sheetChanged = gnSheet.gender !== 'm' || gnSheet.number !== 's';
+        const kidChanged = gnKidStreet.gender !== 'f' || gnKidStreet.number !== 's';
+
+        return (
+          <div className="space-y-6 text-xl sm:text-2xl leading-[2.75] tracking-normal text-slate-800 font-medium break-words">
+            {/* Paragraphe 1 */}
+            <p>
+              Le soir d’Halloween est le moment préféré d’{renderGram(grammar.hero.name, heroChanged)}. Pourtant, devant {renderGram(grammar.mirror.phrase, mirrorChanged)} du grenier, {renderGram(grammar.hero.ghostGN, heroChanged)} {renderStorySlotToken('slot-1', mode)} un {renderStorySlotToken('slot-2', mode)} perçant qui n’a rien d’effrayant : {renderGram(grammar.hero.pronIl, heroChanged)} {renderGram(grammar.hero.auxEtre, heroChanged)} {renderGram(grammar.hero.ppDevenu, heroChanged)} complètement {renderGram(grammar.hero.adjVisible, heroChanged)}. {renderGram(grammar.hero.adjFini, heroChanged)} {renderGram(grammar.hero.detCorps, heroChanged)} corps vaporeux et {renderGram(grammar.hero.adjTransparent, heroChanged)} ! {renderGram(grammar.hero.pronIlCap, heroChanged)} {renderGram(grammar.hero.vRessemble, heroChanged)} maintenant à {renderGram(grammar.hero.detKid, heroChanged)} {renderGram(grammar.hero.nounKid, heroChanged)} {renderGram(grammar.hero.adjOrdinaire, heroChanged)} {renderGram(grammar.hero.ppCache, heroChanged)} sous {renderGram(grammar.sheet.phrase1, sheetChanged)} avec deux trous pour les yeux.
+            </p>
+
+            {/* Paragraphe 2 */}
+            <p>
+              {renderGram(grammar.hero.adjDesempare, heroChanged)}, {renderGram(grammar.hero.name, heroChanged)} {renderGram(grammar.hero.vTente, heroChanged)} tout pour redevenir {renderGram(grammar.hero.adjInvisible, heroChanged)}. {renderGram(grammar.hero.pronIlCap, heroChanged)} {renderStorySlotToken('slot-3', mode)} un grand bol {renderStorySlotToken('slot-4', mode)} à la citrouille périmée, {renderGram(grammar.hero.vSaute, heroChanged)} sur place et {renderGram(grammar.hero.vEssaie, heroChanged)} même de traverser un mur. Boum ! {renderGram(grammar.hero.pronIlCap, heroChanged)} {renderGram(grammar.hero.vSeCogne, heroChanged)} durement le front, ce qui fait rire une bande de chauves-souris moqueuses.
+            </p>
+
+            {/* Paragraphe 3 */}
+            <p>
+              {renderGram(grammar.hero.adjTriste, heroChanged)}, {renderGram(grammar.hero.pronIl, heroChanged)} {renderGram(grammar.hero.vSort, heroChanged)} dans la rue pour {renderStorySlotToken('slot-5', mode)} aux passants malgré tout. {renderGram(grammar.hero.pronIlCap, heroChanged)} {renderGram(grammar.hero.vBondit, heroChanged)} derrière un groupe d’enfants en hurlant : « Bouuuuuh ! ». {renderGram(grammar.kidStreet.phraseCap, kidChanged)} {renderGram(grammar.hero.pronObjDirect, heroChanged)} {renderStorySlotToken('slot-6', mode)} de la tête aux pieds et {renderGram(grammar.hero.pronObjIndirect, heroChanged)} {renderStorySlotToken('slot-7', mode)} d’un air méprisant :
+              <br />
+              — Franchement, {renderStorySlotToken('slot-8', mode)} avec des trous ? C’est {renderStorySlotToken('slot-9', mode)} de tout le quartier !
+            </p>
+
+            {/* Paragraphe 4 */}
+            <p>
+              {renderGram(grammar.hero.adjHumilie, heroChanged)}, {renderGram(grammar.hero.name, heroChanged)} {renderStorySlotToken('slot-10', mode)} lentement jusqu’au concours du « Costume le plus réussi ». À {renderGram(grammar.hero.detSaLeur, heroChanged)} grande surprise, le jury {renderGram(grammar.hero.juryAcclame, heroChanged)}. Les juges trouvent {renderGram(grammar.hero.detSonLeur, heroChanged)} style « classique » très amusant et {renderGram(grammar.hero.pronObjIndirect, heroChanged)} donnent le premier prix : {renderStorySlotToken('slot-11', mode)} de friandises.
+            </p>
+
+            {/* Paragraphe 5 */}
+            <p>
+              En rentrant chez {renderGram(grammar.hero.pronChez, heroChanged)}, {renderGram(grammar.hero.name, heroChanged)} {renderStorySlotToken('slot-12', mode)} dans une pomme d’amour avec bonheur. Finalement, perdre {renderGram(grammar.hero.detSaLeur, heroChanged)} transparence a un grand avantage : les bonbons ne {renderGram(grammar.hero.pronObjIndirect, heroChanged)} tombent plus à travers le ventre !
+            </p>
+          </div>
+        );
+      };
+
+      const unplacedWords = useMemo(
+        () => SORTING_WORDS_DATA.filter((item) => !placements[item.id]),
+        [placements]
+      );
+      const weakColumnWords = useMemo(
+        () => SORTING_WORDS_DATA.filter((item) => placements[item.id] === 'weak'),
+        [placements]
+      );
+      const richColumnWords = useMemo(
+        () => SORTING_WORDS_DATA.filter((item) => placements[item.id] === 'rich'),
+        [placements]
+      );
+
+      const handlePlaceWord = (wordId, targetColumn) => {
+        setPlacements((prev) => ({ ...prev, [wordId]: targetColumn }));
+        setSelectedWordId(null);
+        setSortingChecked(false);
+        setSortingHintWord(null);
+
+        const wordObj = SORTING_WORDS_DATA.find((w) => w.id === wordId);
+        if (wordObj && wordObj.category === targetColumn) {
+          unlockTreasure(`sort-${wordId}`);
+        }
+      };
+
+      const handleRemovePlacement = (wordId) => {
+        setPlacements((prev) => {
+          const copy = { ...prev };
+          delete copy[wordId];
+          return copy;
+        });
+        setSortingChecked(false);
+      };
+
+      const handleCheckSorting = () => {
+        setSortingChecked(true);
+        setSortingHintWord(null);
+        SORTING_WORDS_DATA.forEach((w) => {
+          if (placements[w.id] === w.category) {
+            unlockTreasure(`sort-${w.id}`);
+          }
+        });
+      };
+
+      const handleSortingHint = () => {
+        const target =
+          SORTING_WORDS_DATA.find((w) => !placements[w.id]) ||
+          SORTING_WORDS_DATA.find((w) => placements[w.id] !== w.category);
+
+        if (target) {
+          setSelectedWordId(target.id);
+          setSortingHintWord(target);
+        } else {
+          setSortingHintWord({
+            word: "Félicitations !",
+            clue: "Tous les 20 mots sont déjà bien placés dans leur colonne !"
+          });
+        }
+      };
+
+      const handleShowSortingSolution = () => {
+        const fullPlacements = {};
+        SORTING_WORDS_DATA.forEach((w) => {
+          fullPlacements[w.id] = w.category;
+          unlockTreasure(`sort-${w.id}`);
+        });
+        setPlacements(fullPlacements);
+        setSelectedWordId(null);
+        setSortingChecked(true);
+        setSortingHintWord(null);
+      };
+
+      const handleResetSorting = () => {
+        setPlacements({});
+        setSelectedWordId(null);
+        setSortingChecked(false);
+        setSortingHintWord(null);
+      };
+
+      const sortingScore = useMemo(() => {
+        return SORTING_WORDS_DATA.filter((w) => placements[w.id] === w.category).length;
+      }, [placements]);
+
+      // --------------------------------------------------------------------------
+      // ÉTATS ONGLET 4 : DÉFI QCM CONTEXTE ÉCOLE
+      // --------------------------------------------------------------------------
+      const [qcmIndex, setQcmIndex] = useState(0);
+      const [qcmSelectedOption, setQcmSelectedOption] = useState(null);
+      const [qcmShowHint, setQcmShowHint] = useState(false);
+      const [qcmScore, setQcmScore] = useState(0);
+      const [qcmFinished, setQcmFinished] = useState(false);
+
+      const handleQcmSelect = (option) => {
+        if (qcmSelectedOption) return;
+        setQcmSelectedOption(option);
+        if (option.isCorrect) {
+          setQcmScore((prev) => prev + 1);
+          unlockTreasure(`qcm-${qcmIndex}`);
+        }
+      };
+
+      const handleQcmNext = () => {
+        setQcmSelectedOption(null);
+        setQcmShowHint(false);
+        if (qcmIndex < SCHOOL_QCM_QUESTIONS.length - 1) {
+          setQcmIndex((prev) => prev + 1);
+        } else {
+          setQcmFinished(true);
+        }
+      };
+
+      const handleQcmRestart = () => {
+        setQcmIndex(0);
+        setQcmSelectedOption(null);
+        setQcmShowHint(false);
+        setQcmScore(0);
+        setQcmFinished(false);
+      };
+
+      /* ==========================================================================
+         RENDU DE L'INTERFACE UTILISATEUR (OPTIMISÉE TNI & RESPONSIVE)
+         ========================================================================== */
+      return (
+        <div className="min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/70 via-slate-50 to-slate-100">
+          {/* EN-TÊTE PÉDAGOGIQUE (TNI) */}
+          <header className="bg-white border-b-2 border-indigo-100 shadow-sm sticky top-0 z-30">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                {/* Titre et badge niveau */}
+                <div className="flex items-start sm:items-center gap-3">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md shrink-0 text-2xl sm:text-3xl">
+                    💎
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold bg-indigo-100 text-indigo-800">
+                        4e année • Français (Écriture)
+                      </span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-900">
+                        Semaine 9 • Images mentales
+                      </span>
+                    </div>
+                    <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight break-words mt-0.5">
+                      Enrichir le vocabulaire : précision, sens et variété
+                    </h1>
+                  </div>
+                </div>
+
+                {/* Compteur de mots-trésors débloqués */}
+                <div className="flex items-center gap-2 self-start lg:self-center px-4 py-2 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 font-extrabold text-sm sm:text-base shrink-0">
+                  <span className="text-xl">✨</span>
+                  <span>Mots-trésors récoltés : {totalTreasuresCount}</span>
+                </div>
+              </div>
+
+              {/* BARRE D'ONGLETS DE PROGRESSION (5 ONGLETS TNI) */}
+              <nav aria-label="Étapes de la leçon" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mt-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('tab1')}
+                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-left transition-all border-2 ${
+                    activeTab === 'tab1'
+                      ? 'bg-indigo-600 text-white border-indigo-700 shadow-md scale-[1.01]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0 ${
+                      activeTab === 'tab1' ? 'bg-white text-indigo-700' : 'bg-indigo-100 text-indigo-800'
+                    }`}>
+                      1
+                    </span>
+                    <span className="truncate text-sm">Découverte</span>
+                  </span>
+                  {discCompleted && <span className="text-base shrink-0">🟢</span>}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('tab2')}
+                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-left transition-all border-2 ${
+                    activeTab === 'tab2'
+                      ? 'bg-amber-600 text-white border-amber-700 shadow-md scale-[1.01]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:border-amber-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0 ${
+                      activeTab === 'tab2' ? 'bg-white text-amber-800' : 'bg-amber-100 text-amber-800'
+                    }`}>
+                      2
+                    </span>
+                    <span className="truncate text-sm">Mots pauvres</span>
+                  </span>
+                  <span className="text-base shrink-0">🌫️</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('tab3')}
+                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-left transition-all border-2 ${
+                    activeTab === 'tab3'
+                      ? 'bg-purple-700 text-white border-purple-800 shadow-md scale-[1.01]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50 hover:border-purple-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0 ${
+                      activeTab === 'tab3' ? 'bg-white text-purple-800' : 'bg-purple-100 text-purple-800'
+                    }`}>
+                      3
+                    </span>
+                    <span className="truncate text-sm">Embellir le texte</span>
+                  </span>
+                  <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                    activeTab === 'tab3' ? 'bg-purple-900/60 text-purple-100' : 'bg-purple-100 text-purple-800'
+                  }`}>
+                    {tab3StoryScore}/12
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('tab4')}
+                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-left transition-all border-2 ${
+                    activeTab === 'tab4'
+                      ? 'bg-emerald-600 text-white border-emerald-700 shadow-md scale-[1.01]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0 ${
+                      activeTab === 'tab4' ? 'bg-white text-emerald-700' : 'bg-emerald-100 text-emerald-800'
+                    }`}>
+                      4
+                    </span>
+                    <span className="truncate text-sm">Corrigé (Cahier)</span>
+                  </span>
+                  <span className="text-base shrink-0">📓</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('tab5')}
+                  className={`flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-left transition-all border-2 ${
+                    activeTab === 'tab5'
+                      ? 'bg-sky-600 text-white border-sky-700 shadow-md scale-[1.01]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50 hover:border-sky-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0 ${
+                      activeTab === 'tab5' ? 'bg-white text-sky-700' : 'bg-sky-100 text-sky-800'
+                    }`}>
+                      5
+                    </span>
+                    <span className="truncate text-sm">Défi École (QCM)</span>
+                  </span>
+                  {qcmFinished && <span className="text-base shrink-0">🏆</span>}
+                </button>
+              </nav>
+            </div>
+          </header>
+
+          {/* CONTENU PRINCIPAL FLUIDE */}
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            {/* ====================================================================
+                ONGLET 1 : DÉCOUVERTE EXPLICITE & IMAGES MENTALES
+                ==================================================================== */}
+            {activeTab === 'tab1' && (
+              <div className="space-y-8 animate-pop">
+                {/* 1A. ENSEIGNEMENT EXPLICITE : QU'EST-CE QU'UN MOT RICHE ? */}
+                <section className="bg-white rounded-3xl border-2 border-indigo-100 p-6 sm:p-8 shadow-sm space-y-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                      <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-indigo-700 mb-1">
+                        Étape 1 • Enseignement explicite (4e année)
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                        💡 Qu’est-ce qu’un mot riche ?
+                      </h2>
+                    </div>
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-extrabold text-sm sm:text-base shrink-0">
+                      🎯 Objectif : Créer une image mentale claire !
+                    </div>
+                  </div>
+
+                  {/* Définition adaptée aux élèves de 4e année */}
+                  <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-sky-50 border-2 border-indigo-200 space-y-4">
+                    <p className="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+                      Un <span className="text-indigo-700 font-extrabold underline decoration-wavy decoration-indigo-400">mot riche</span> (ou mot-trésor) est un mot choisi avec soin qui aide le lecteur à voir la scène comme un film dans sa tête grâce à trois qualités :
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* Pilier 1 : La précision */}
+                      <div className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-indigo-200 shadow-sm space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center text-xl font-extrabold">
+                            🎯
+                          </span>
+                          <h3 className="text-lg sm:text-xl font-extrabold text-indigo-950">
+                            1. La précision
+                          </h3>
+                        </div>
+                        <p className="text-sm sm:text-base text-slate-700 font-semibold leading-relaxed">
+                          Il nomme exactement l’objet, l’action ou l’émotion au lieu d’utiliser un mot flou comme <em>chose</em>, <em>truc</em> ou <em>faire</em>.
+                        </p>
+                        <div className="text-xs sm:text-sm font-extrabold text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl">
+                          Ex. : « une potion » au lieu de « une chose »
+                        </div>
+                      </div>
+
+                      {/* Pilier 2 : Le sens */}
+                      <div className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-purple-200 shadow-sm space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="w-9 h-9 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl font-extrabold">
+                            🎬
+                          </span>
+                          <h3 className="text-lg sm:text-xl font-extrabold text-purple-950">
+                            2. Le sens
+                          </h3>
+                        </div>
+                        <p className="text-sm sm:text-base text-slate-700 font-semibold leading-relaxed">
+                          Il ajoute des détails importants sur la manière dont l’action se passe et crée une <strong>image mentale</strong> très claire.
+                        </p>
+                        <div className="text-xs sm:text-sm font-extrabold text-purple-800 bg-purple-50 px-3 py-1.5 rounded-xl">
+                          Ex. : « chuchoter » montre qu’on parle tout bas
+                        </div>
+                      </div>
+
+                      {/* Pilier 3 : La variété */}
+                      <div className="bg-white rounded-2xl p-4 sm:p-5 border-2 border-emerald-200 shadow-sm space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl font-extrabold">
+                            🎨
+                          </span>
+                          <h3 className="text-lg sm:text-xl font-extrabold text-emerald-950">
+                            3. La variété
+                          </h3>
+                        </div>
+                        <p className="text-sm sm:text-base text-slate-700 font-semibold leading-relaxed">
+                          Il évite de répéter toujours les mêmes verbes ordinaires (<em>être, avoir, dire, aller</em>) pour rendre le texte agréable à lire.
+                        </p>
+                        <div className="text-xs sm:text-sm font-extrabold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl">
+                          Ex. : « surgir » ou « se faufiler » au lieu d’« aller »
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Tableau comparatif Mots faibles vs Mots-trésors */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    {WEAK_VS_RICH_EXAMPLES.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-4 sm:p-5 flex flex-col justify-between gap-3"
+                      >
+                        <div className="space-y-3">
+                          <div className="inline-block px-3 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-extrabold uppercase tracking-wider">
+                            {item.category}
+                          </div>
+
+                          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                            <div className="text-xs font-extrabold uppercase text-amber-800 mb-1">
+                              🌫️ Mots faibles (ordinaires / familiers)
+                            </div>
+                            <div className="text-sm sm:text-base font-bold text-amber-950">
+                              {item.weakWords}
+                            </div>
+                          </div>
+
+                          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <div className="text-xs font-extrabold uppercase text-emerald-800 mb-1">
+                              💎 Mots-trésors (mots riches)
+                            </div>
+                            <div className="text-sm sm:text-base font-extrabold text-emerald-950">
+                              {item.richWords}
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm font-semibold text-slate-600 bg-white p-3 rounded-xl border border-slate-200">
+                          💡 {item.tip}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* 1B. PROJECTEUR D'IMAGES MENTALES (DÉMONSTRATION VISUELLE INTERACTIVE) */}
+                <section className="bg-white rounded-3xl border-2 border-purple-200 p-6 sm:p-8 shadow-sm space-y-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                      <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-purple-700 mb-1">
+                        Démonstration visuelle • L’effet sur le lecteur
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                        📽️ Le projecteur d’images mentales
+                      </h2>
+                      <p className="text-base text-slate-600 font-semibold mt-1">
+                        Choisis une scène et clique sur les boutons pour comparer l’image floue des mots faibles et l’image nette des mots-trésors !
+                      </p>
+                    </div>
+
+                    {/* Sélecteur des 3 scènes */}
+                    <div className="flex flex-wrap gap-2">
+                      {MENTAL_IMAGE_SCENES.map((sc, index) => (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveSceneIdx(index);
+                            setSceneMode('weak');
+                          }}
+                          className={`px-4 py-2.5 rounded-xl font-extrabold text-sm sm:text-base border-2 transition-all ${
+                            activeSceneIdx === index
+                              ? 'bg-purple-700 text-white border-purple-800 shadow-sm'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50'
+                          }`}
+                        >
+                          {sc.emoji} Scène {index + 1}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Boutons de bascule : Mots faibles vs Mots-trésors */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSceneMode('weak')}
+                      className={`p-4 rounded-2xl border-2 font-extrabold text-base sm:text-lg flex items-center justify-center gap-2.5 transition-all ${
+                        sceneMode === 'weak'
+                          ? 'bg-amber-100 border-amber-500 text-amber-950 shadow-sm scale-[1.01]'
+                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50'
+                      }`}
+                    >
+                      <span className="text-2xl">🌫️</span>
+                      <span>1. Version avec mots faibles (image floue)</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSceneMode('rich');
+                        unlockTreasure(`scene-${currentScene.id}`);
+                      }}
+                      className={`p-4 rounded-2xl border-2 font-extrabold text-base sm:text-lg flex items-center justify-center gap-2.5 transition-all ${
+                        sceneMode === 'rich'
+                          ? 'bg-emerald-100 border-emerald-500 text-emerald-950 shadow-sm scale-[1.01]'
+                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-emerald-50'
+                      }`}
+                    >
+                      <span className="text-2xl">💎</span>
+                      <span>2. Version avec mots-trésors (image nette !)</span>
+                    </button>
+                  </div>
+
+                  {/* Écran de projection */}
+                  <div
+                    className={`rounded-3xl border-2 p-6 sm:p-8 transition-all space-y-5 ${
+                      sceneMode === 'weak'
+                        ? 'bg-amber-50/70 border-amber-300'
+                        : 'bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-400'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+                        {currentScene.title}
+                      </span>
+                      <span
+                        className={`px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold ${
+                          sceneMode === 'weak'
+                            ? 'bg-amber-200 text-amber-950'
+                            : 'bg-emerald-600 text-white'
+                        }`}
+                      >
+                        {sceneMode === 'weak' ? '🌫️ Image mentale floue' : '🎬 Image mentale haute définition'}
+                      </span>
+                    </div>
+
+                    <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 leading-relaxed break-words">
+                      « {sceneMode === 'weak' ? currentScene.weakSentence : currentScene.richSentence} »
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs sm:text-sm font-extrabold text-slate-600">
+                        {sceneMode === 'weak' ? 'Mots faibles repérés :' : 'Mots-trésors utilisés :'}
+                      </span>
+                      {(sceneMode === 'weak' ? currentScene.weakHighlights : currentScene.richHighlights).map((word, i) => (
+                        <span
+                          key={i}
+                          className={`px-3 py-1 rounded-xl font-extrabold text-sm sm:text-base ${
+                            sceneMode === 'weak'
+                              ? 'bg-amber-200 text-amber-950 border border-amber-400'
+                              : 'bg-emerald-600 text-white shadow-sm'
+                          }`}
+                        >
+                          {sceneMode === 'rich' ? `💎 ${word}` : word}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white/90 border border-slate-200 flex items-start gap-3">
+                      <span className="text-3xl shrink-0">{sceneMode === 'weak' ? '🤔' : currentScene.emoji}</span>
+                      <p className="text-base sm:text-lg font-bold text-slate-800">
+                        {sceneMode === 'weak' ? currentScene.weakImageCaption : currentScene.richImageCaption}
+                      </p>
+                    </div>
+
+                    {sceneMode === 'rich' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 animate-pop">
+                        {currentScene.improvements.map((imp, idx) => (
+                          <div key={idx} className="bg-white rounded-xl p-3 border border-emerald-200 text-sm">
+                            <span className="inline-block px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-extrabold text-xs mb-1">
+                              {imp.pillar}
+                            </span>
+                            <div className="font-bold text-slate-800">
+                              <span className="line-through text-amber-800">{imp.weak}</span> ➡️{' '}
+                              <span className="text-emerald-800 font-extrabold">{imp.rich}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {/* 1C. MINI-QUIZ DE VÉRIFICATION (DÉCOUVERTE) */}
+                <section className="bg-white rounded-3xl border-2 border-indigo-200 p-6 sm:p-8 shadow-sm">
+                  {!discCompleted ? (
+                    <div className="space-y-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                          <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-indigo-700">
+                            Vérification rapide • Compréhension du concept
+                          </span>
+                          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                            🧠 Mini-quiz : As-tu bien compris les mots riches ?
+                          </h2>
+                        </div>
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <span className="px-3.5 py-1.5 rounded-xl bg-indigo-100 text-indigo-900 font-extrabold text-sm sm:text-base">
+                            Question {discQuizIdx + 1} / {DISCOVERY_MINI_QUIZ.length}
+                          </span>
+                          <span className="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-sm sm:text-base">
+                            Score : {discScore}
+                          </span>
+                        </div>
+                      </div>
+
+                      <h3 className="text-xl sm:text-2xl font-bold text-slate-900 break-words">
+                        {currentDiscQuestion.question}
+                      </h3>
+
+                      <div className="grid grid-cols-1 gap-3">
+                        {currentDiscQuestion.options.map((opt) => {
+                          const isChosen = discSelectedOpt && discSelectedOpt.id === opt.id;
+                          let style = 'bg-slate-50 border-slate-200 hover:bg-indigo-50 hover:border-indigo-400 text-slate-900';
+
+                          if (discSelectedOpt) {
+                            if (opt.isCorrect) {
+                              style = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200';
+                            } else if (isChosen && !opt.isCorrect) {
+                              style = 'bg-rose-50 border-rose-500 text-rose-950';
+                            } else {
+                              style = 'bg-slate-50 border-slate-200 opacity-60';
+                            }
+                          }
+
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              disabled={Boolean(discSelectedOpt)}
+                              onClick={() => handleDiscSelect(opt)}
+                              className={`p-4 sm:p-5 rounded-2xl border-2 font-extrabold text-lg sm:text-xl text-left transition-all flex items-center justify-between gap-3 ${style}`}
+                            >
+                              <span className="break-words">{opt.text}</span>
+                              {discSelectedOpt && opt.isCorrect && <span className="text-2xl shrink-0">🟢</span>}
+                              {discSelectedOpt && isChosen && !opt.isCorrect && <span className="text-2xl shrink-0">🔴</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setDiscShowHint((prev) => !prev)}
+                          className="px-4 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-sm sm:text-base border border-amber-300"
+                        >
+                          🟡 {discShowHint ? 'Masquer l’indice' : 'Besoin d’un indice ?'}
+                        </button>
+
+                        {discSelectedOpt && (
+                          <button
+                            type="button"
+                            onClick={handleDiscNext}
+                            className="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base sm:text-lg shadow-md transition-all"
+                          >
+                            {discQuizIdx < DISCOVERY_MINI_QUIZ.length - 1 ? 'Suivant ➡️' : 'Terminer la découverte 🎉'}
+                          </button>
+                        )}
+                      </div>
+
+                      {discShowHint && (
+                        <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 font-semibold text-base animate-pop">
+                          🟡 <strong>Indice :</strong> {currentDiscQuestion.hint}
+                        </div>
+                      )}
+
+                      {discSelectedOpt && (
+                        <div
+                          className={`p-4 sm:p-5 rounded-2xl border-2 font-bold text-base sm:text-lg animate-pop ${
+                            discSelectedOpt.isCorrect
+                              ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                              : 'bg-rose-50 border-rose-400 text-rose-950'
+                          }`}
+                        >
+                          {discSelectedOpt.isCorrect ? '🟢 Bravo ! ' : '🔴 Oups ! '}
+                          {discSelectedOpt.feedback}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-center space-y-5 py-4 animate-pop">
+                      <div className="text-5xl">🎉</div>
+                      <h3 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                        Découverte réussie ({discScore} / {DISCOVERY_MINI_QUIZ.length}) !
+                      </h3>
+                      <p className="text-base sm:text-lg font-semibold text-slate-700 max-w-2xl mx-auto">
+                        Vous maîtrisez maintenant les trois secrets des mots riches : <strong>la précision</strong>, <strong>le sens</strong> et <strong>la variété</strong>. Passons maintenant à l’histoire d’Halloween !
+                      </p>
+                      <div className="flex flex-wrap justify-center gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={handleDiscRestart}
+                          className="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-base border border-slate-300"
+                        >
+                          🔄 Refaire le mini-quiz
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('tab2')}
+                          className="px-6 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-base sm:text-lg shadow-md"
+                        >
+                          Aller à l’onglet 2 : Histoire d’Halloween 🎃 ➡️
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {/* ====================================================================
+                ONGLET 2 : HISTOIRE D'HALLOWEEN (VERSION DE BASE AVEC MOTS PAUVRES)
+                ==================================================================== */}
+            {activeTab === 'tab2' && (
+              <div className="space-y-6 animate-pop">
+                {/* En-tête de l'activité d'Halloween */}
+                <section className="bg-white rounded-3xl border-2 border-amber-300 p-5 sm:p-7 shadow-sm space-y-5">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                      <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-800 mb-1">
+                        Étape 2 • Texte de base avec vocabulaire pauvre et familier
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                        🎃 L’histoire d’Archibald (version avec mots pauvres)
+                      </h2>
+                      <p className="text-base text-slate-600 font-semibold mt-1">
+                        Observe ce texte rempli de mots pauvres et familiers (<em>fait un cri, chose, truc, affaire, machin, va, dit…</em>). Modifie aussi le <strong>genre</strong> et le <strong>nombre</strong> des GN pour voir tout le texte s’accorder !
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setHighlightWeakWordsTab2((prev) => !prev)}
+                        className={`px-4 py-2.5 rounded-xl font-extrabold text-sm sm:text-base border-2 transition-all ${
+                          highlightWeakWordsTab2
+                            ? 'bg-amber-400 text-slate-950 border-amber-600 shadow-sm'
+                            : 'bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100'
+                        }`}
+                      >
+                        {highlightWeakWordsTab2 ? '🌫️ 12 mots pauvres surlignés' : '🔍 Repérer les 12 mots pauvres'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleResetStory}
+                        className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base border border-slate-300"
+                      >
+                        🔄 Réinitialiser les GN
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* LABORATOIRE DES GN : CHANGEMENT DE GENRE ET DE NOMBRE */}
+                  <div className="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl">🧬</span>
+                        <h3 className="text-base sm:text-lg font-extrabold text-sky-950">
+                          Modifie le genre et le nombre des GN (tout le texte s’adapte !) :
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setHighlightAgreements((prev) => !prev)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition-all ${
+                          highlightAgreements
+                            ? 'bg-sky-600 text-white border-sky-700'
+                            : 'bg-white text-sky-900 border-sky-300'
+                        }`}
+                      >
+                        {highlightAgreements ? '🔍 Surlignage des accords : ACTIVÉ' : '🔍 Surligner les accords'}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                      {/* GN 1 : Personnage principal */}
+                      <div className="bg-white rounded-xl p-3 border-2 border-sky-200 space-y-2">
+                        <div className="text-xs font-extrabold uppercase text-sky-800">1. Personnage (GN sujet)</div>
+                        <div className="text-sm font-extrabold text-slate-900 truncate">{grammar.hero.ghostGN}</div>
+                        <div className="grid grid-cols-2 gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setGnHero((p) => ({ ...p, gender: p.gender === 'm' ? 'f' : 'm' }))}
+                            className="py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-950 font-extrabold text-xs border border-indigo-200"
+                          >
+                            {gnHero.gender === 'm' ? '♂️ Masc.' : '♀️ Fém.'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setGnHero((p) => ({ ...p, number: p.number === 's' ? 'p' : 's' }))}
+                            className="py-1.5 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-950 font-extrabold text-xs border border-purple-200"
+                          >
+                            {gnHero.number === 's' ? '1️⃣ Sing.' : '🔢 Plur.'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* GN 2 : Miroir */}
+                      <div className="bg-white rounded-xl p-3 border-2 border-sky-200 space-y-2">
+                        <div className="text-xs font-extrabold uppercase text-sky-800">2. Objet du grenier</div>
+                        <div className="text-sm font-extrabold text-slate-900 truncate">{grammar.mirror.phrase}</div>
+                        <div className="grid grid-cols-2 gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setGnMirror((p) => ({ ...p, gender: p.gender === 'm' ? 'f' : 'm' }))}
+                            className="py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-950 font-extrabold text-xs border border-indigo-200"
+                          >
+                            {gnMirror.gender === 'm' ? '♂️ Masc.' : '♀️ Fém.'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setGnMirror((p) => ({ ...p, number: p.number === 's' ? 'p' : 's' }))}
+                            className="py-1.5 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-950 font-extrabold text-xs border border-purple-200"
+                          >
+                            {gnMirror.number === 's' ? '1️⃣ Sing.' : '🔢 Plur.'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* GN 3 : Drap */}
+                      <div className="bg-white rounded-xl p-3 border-2 border-sky-200 space-y-2">
+                        <div className="text-xs font-extrabold uppercase text-sky-800">3. Déguisement</div>
+                        <div className="text-sm font-extrabold text-slate-900 truncate">{grammar.sheet.phrase1}</div>
+                        <div className="grid grid-cols-2 gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setGnSheet((p) => ({ ...p, gender: p.gender === 'm' ? 'f' : 'm' }))}
+                            className="py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-950 font-extrabold text-xs border border-indigo-200"
+                          >
+                            {gnSheet.gender === 'm' ? '♂️ Masc.' : '♀️ Fém.'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setGnSheet((p) => ({ ...p, number: p.number === 's' ? 'p' : 's' }))}
+                            className="py-1.5 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-950 font-extrabold text-xs border border-purple-200"
+                          >
+                            {gnSheet.number === 's' ? '1️⃣ Sing.' : '🔢 Plur.'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* GN 4 : Fillette */}
+                      <div className="bg-white rounded-xl p-3 border-2 border-sky-200 space-y-2">
+                        <div className="text-xs font-extrabold uppercase text-sky-800">4. Passant(s)</div>
+                        <div className="text-sm font-extrabold text-slate-900 truncate">{grammar.kidStreet.phraseCap}</div>
+                        <div className="grid grid-cols-2 gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setGnKidStreet((p) => ({ ...p, gender: p.gender === 'm' ? 'f' : 'm' }))}
+                            className="py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-950 font-extrabold text-xs border border-indigo-200"
+                          >
+                            {gnKidStreet.gender === 'm' ? '♂️ Masc.' : '♀️ Fém.'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setGnKidStreet((p) => ({ ...p, number: p.number === 's' ? 'p' : 's' }))}
+                            className="py-1.5 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-950 font-extrabold text-xs border border-purple-200"
+                          >
+                            {gnKidStreet.number === 's' ? '1️⃣ Sing.' : '🔢 Plur.'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* GN 5 : Sac de friandises */}
+                      <div className="bg-white rounded-xl p-3 border-2 border-sky-200 space-y-2">
+                        <div className="text-xs font-extrabold uppercase text-sky-800">5. Récompense</div>
+                        <div className="text-sm font-extrabold text-slate-900 truncate">{grammar.bag.phrase}</div>
+                        <div className="grid grid-cols-2 gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setGnBag((p) => ({ ...p, gender: p.gender === 'm' ? 'f' : 'm' }))}
+                            className="py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-950 font-extrabold text-xs border border-indigo-200"
+                          >
+                            {gnBag.gender === 'm' ? '♂️ Masc.' : '♀️ Fém.'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setGnBag((p) => ({ ...p, number: p.number === 's' ? 'p' : 's' }))}
+                            className="py-1.5 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-950 font-extrabold text-xs border border-purple-200"
+                          >
+                            {gnBag.number === 's' ? '1️⃣ Sing.' : '🔢 Plur.'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* TEXTE COMPLET DE L'HISTOIRE D'ARCHIBALD AVEC MOTS PAUVRES */}
+                <section className="bg-white rounded-3xl border-2 border-amber-200 p-6 sm:p-9 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100">
+                    <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
+                      📜 L’histoire d’Archibald (version de base à enrichir)
+                    </h3>
+                    <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-950 font-extrabold text-xs sm:text-sm">
+                      🌫️ 12 mots pauvres / familiers présents
+                    </span>
+                  </div>
+
+                  {renderArchibaldParagraphs('tab2')}
+
+                  <div className="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 text-sm">
+                    <div className="flex flex-wrap items-center gap-4">
+                      {highlightWeakWordsTab2 && (
+                        <span className="inline-flex items-center gap-1.5 font-bold text-amber-900">
+                          <span className="w-4 h-4 rounded bg-amber-200 border-b-2 border-amber-400 inline-block"></span>
+                          Mot pauvre / familier
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5 font-bold text-sky-900">
+                        <span className="w-4 h-4 rounded bg-sky-100 border-b-2 border-sky-500 inline-block"></span>
+                        Accord adapté selon le GN
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('tab3')}
+                      className="px-6 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-base shadow-md transition-all"
+                    >
+                      Passer à l’onglet 3 : Embellir le texte ✨ ➡️
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ====================================================================
+                ONGLET 3 : EMBELLIR L'HISTOIRE (CHOIX DES MOTS RICHES)
+                ==================================================================== */}
+            {activeTab === 'tab3' && (
+              <div className="space-y-8 animate-pop">
+                <section className="bg-white rounded-3xl border-2 border-purple-200 p-6 sm:p-8 shadow-sm space-y-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                      <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-purple-700 mb-1">
+                        Étape 3 • Manipulation interactive en groupe
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                        ✨ Embellis l’histoire en remplaçant les 12 mots pauvres par des mots riches
+                      </h2>
+                      <p className="text-base text-slate-600 font-semibold mt-1">
+                        Choisis le bon mot-trésor pour chaque mot pauvre barré. Tous les choix s’accordent automatiquement avec les GN de l’onglet 2 !
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleTab3Hint}
+                        className="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-sm sm:text-base border border-amber-300"
+                      >
+                        🟡 Indice
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTab3StoryChecked(true)}
+                        className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm sm:text-base shadow-sm"
+                      >
+                        ✅ Vérifier ({tab3StoryScore}/12)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleFillTab3StoryAnswerKey}
+                        className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm"
+                      >
+                        💎 Tout embellir
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleResetTab3Story}
+                        className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base border border-slate-300"
+                      >
+                        🔄 Effacer
+                      </button>
+                    </div>
+                  </div>
+
+                  {tab3HintSlotId && (
+                    <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 font-bold text-base animate-pop">
+                      {tab3HintSlotId === 'done'
+                        ? '🎉 Tous les 12 mots riches sont déjà bien choisis !'
+                        : (() => {
+                            const hSlot = storySlots.find((s) => s.id === tab3HintSlotId);
+                            return hSlot ? (
+                              <span>
+                                🟡 <strong>Indice pour remplacer « {hSlot.getWeak(gnHero, gnKidStreet, gnSheet, gnBag)} » :</strong> {hSlot.hint}
+                              </span>
+                            ) : null;
+                          })()}
+                    </div>
+                  )}
+
+                  {tab3StoryChecked && (
+                    <div className={`p-4 rounded-2xl border-2 font-extrabold text-base sm:text-lg animate-pop ${
+                      tab3StoryScore === 12
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                        : 'bg-purple-50 border-purple-300 text-purple-950'
+                    }`}>
+                      {tab3StoryScore === 12
+                        ? '🎉 Bravo ! Tu as embelli toute l’histoire avec les 12 mots riches ! Passe à l’onglet 4 pour le corrigé du cahier de l’écrivain.'
+                        : `📊 Tu as trouvé ${tab3StoryScore} bon(s) mot(s) riche(s) sur 12. Regarde les pastilles 🔴 et ajuste tes choix !`}
+                    </div>
+                  )}
+
+                  {/* TEXTE TRÈS AÉRÉ POUR CHOISIR LES MOTS RICHES */}
+                  <div className="p-6 sm:p-9 rounded-3xl bg-slate-50/90 border-2 border-slate-200">
+                    {renderArchibaldParagraphs('tab3-interactive')}
+                  </div>
+
+                  {/* APERÇU EN DIRECT DU TEXTE EMBELLI */}
+                  <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-purple-50 to-indigo-50 border-2 border-purple-200 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold uppercase tracking-wider text-purple-900">
+                        🎬 Aperçu de lecture en continu (observe ton texte embelli) :
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('tab4')}
+                        className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm"
+                      >
+                        Aller à l’onglet 4 : Corrigé (Cahier de l’écrivain) 📓 ➡️
+                      </button>
+                    </div>
+                    {renderArchibaldParagraphs('tab3-preview')}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ====================================================================
+                ONGLET 4 : CORRIGÉ DES ASSEMBLAGES POUR LE CAHIER DE L'ÉCRIVAIN
+                ==================================================================== */}
+            {activeTab === 'tab4' && (
+              <div className="space-y-8 animate-pop">
+                {/* PARTIE 1 : CORRIGÉ DES 12 ASSEMBLAGES DE L'HISTOIRE (CAHIER DE L'ÉCRIVAIN) */}
+                <section className="bg-white rounded-3xl border-2 border-emerald-200 p-6 sm:p-8 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                      <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-700 mb-1">
+                        📓 Cahier de l’écrivain • Corrigé officiel au TNI
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                        Corrigé des assemblages : Mots pauvres ↔ Mots riches forts
+                      </h2>
+                      <p className="text-base text-slate-600 font-semibold mt-1">
+                        Utilise ce corrigé pour vérifier les associations dans ton <strong>cahier de l’écrivain</strong> ({grammar.hero.ghostGN}) :
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowStoryAnswerKey((prev) => !prev)}
+                      className="px-4 py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-extrabold text-sm sm:text-base border border-emerald-300 shrink-0"
+                    >
+                      {showStoryAnswerKey ? '🙈 Masquer le texte corrigé' : '👁️ Afficher le texte corrigé'}
+                    </button>
+                  </div>
+
+                  {/* Grille comparative des 12 paires assemblées */}
+                  <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {storySlots.map((slot, index) => (
+                      <div
+                        key={slot.id}
+                        className="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 hover:border-emerald-400 transition-all flex flex-col justify-between gap-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                            Assemblage #{index + 1} • {slot.wordClass}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-11 items-center gap-1.5 text-center">
+                          <div className="col-span-5 p-2.5 rounded-xl bg-amber-100 border-2 border-amber-300">
+                            <div className="text-[10px] font-extrabold uppercase text-amber-800">Mot pauvre</div>
+                            <div className="text-base sm:text-lg font-extrabold text-amber-950 break-words">
+                              {slot.getWeak(gnHero, gnKidStreet, gnSheet, gnBag)}
+                            </div>
+                          </div>
+
+                          <div className="col-span-1 flex items-center justify-center text-lg font-extrabold text-emerald-600">
+                            ➡️
+                          </div>
+
+                          <div className="col-span-5 p-2.5 rounded-xl bg-emerald-100 border-2 border-emerald-400">
+                            <div className="text-[10px] font-extrabold uppercase text-emerald-800">Mot riche fort</div>
+                            <div className="text-base sm:text-lg font-extrabold text-emerald-950 break-words">
+                              💎 {slot.getRich(gnHero, gnKidStreet, gnSheet, gnBag)}
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm font-semibold text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200">
+                          💡 {slot.mentalImage}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {showStoryAnswerKey && (
+                    <div className="mt-6 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 space-y-4 animate-pop">
+                      <div className="text-sm font-extrabold uppercase tracking-wider text-emerald-800">
+                        📖 Texte complet corrigé (pour vérification dans le cahier de l’écrivain) :
+                      </div>
+                      {renderArchibaldParagraphs('tab4-corrigé')}
+                    </div>
+                  )}
+                </section>
+
+                {/* PARTIE 2 : CORRIGÉ & ASSEMBLAGE DES 20 MOTS DE LA FICHE (CAHIER DE L'ÉCRIVAIN) */}
+                <section className="bg-white rounded-3xl border-2 border-indigo-200 p-6 sm:p-8 shadow-sm space-y-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-extrabold mb-1">
+                        ✂️ 3. À toi de jouer ! • Corrigé des 20 mots (Cahier de l’écrivain)
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                        Assemblage et classement des 10 mots pauvres et des 10 mots riches
+                      </h2>
+                      <p className="text-sm sm:text-base text-slate-600 font-semibold mt-1">
+                        Classe chaque mot dans la colonne <strong>Mots faibles</strong> ou <strong>Mots-trésors</strong>, ou affiche directement le corrigé complet pour le cahier de l’écrivain !
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleSortingHint}
+                        className="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-sm sm:text-base border border-amber-300"
+                      >
+                        🟡 Indice
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCheckSorting}
+                        className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-sm"
+                      >
+                        ✅ Vérifier ({Object.keys(placements).length}/20)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleShowSortingSolution}
+                        className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm"
+                      >
+                        🏆 Corrigé complet (Cahier)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleResetSorting}
+                        className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base border border-slate-300"
+                      >
+                        🔄 Recommencer
+                      </button>
+                    </div>
+                  </div>
+
+                  {sortingHintWord && (
+                    <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 font-bold text-base animate-pop">
+                      🟡 <strong>Indice pour « {sortingHintWord.word} » :</strong> {sortingHintWord.clue}
+                    </div>
+                  )}
+
+                  {sortingChecked && (
+                    <div className={`p-4 rounded-2xl border-2 font-extrabold text-base sm:text-lg flex flex-wrap items-center justify-between gap-3 animate-pop ${
+                      sortingScore === 20
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                        : 'bg-indigo-50 border-indigo-300 text-indigo-950'
+                    }`}>
+                      <div>
+                        {sortingScore === 20
+                          ? '🎉 Bravo ! Les 20 mots sont parfaitement classés dans la bonne colonne (avec leur mot associé) !'
+                          : `📊 Résultat actuel : ${sortingScore} mot(s) bien placé(s) sur 20. Corrige les mots marqués en 🔴 ou continue de classer les mots restants !`}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* BANQUE DES 20 ÉTIQUETTES À CLASSER */}
+                  <div className="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-4 sm:p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+                        ✂️ Étiquettes à classer ({unplacedWords.length} restante{unplacedWords.length > 1 ? 's' : ''})
+                      </span>
+                      {selectedWordId && (
+                        <span className="text-xs sm:text-sm font-extrabold text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full">
+                          Mot sélectionné ! Clique maintenant sur une colonne ci-dessous 👇
+                        </span>
+                      )}
+                    </div>
+
+                    {unplacedWords.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                        {unplacedWords.map((item) => {
+                          const isSelected = selectedWordId === item.id;
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => setSelectedWordId(isSelected ? null : item.id)}
+                              className={`cursor-pointer rounded-xl p-3 border-2 transition-all flex flex-col justify-between gap-2.5 bg-white ${
+                                isSelected
+                                  ? 'border-indigo-600 ring-4 ring-indigo-200 shadow-md scale-[1.02]'
+                                  : 'border-slate-200 hover:border-indigo-400 shadow-sm'
+                              }`}
+                            >
+                              <div className="text-center font-extrabold text-lg text-slate-900 break-words">
+                                {item.word}
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  type="button"
+                                  onClick={() => handlePlaceWord(item.id, 'weak')}
+                                  className="py-1.5 px-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-xs border border-amber-300 transition-colors"
+                                  title="Placer dans les mots faibles"
+                                >
+                                  🌫️ Faible
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handlePlaceWord(item.id, 'rich')}
+                                  className="py-1.5 px-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-extrabold text-xs border border-emerald-300 transition-colors"
+                                  title="Placer dans les mots-trésors"
+                                >
+                                  💎 Trésor
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="text-center py-4 font-bold text-emerald-800">
+                        ✨ Toutes les étiquettes ont été placées dans les colonnes ci-dessous !
+                      </div>
+                    )}
+                  </div>
+
+                  {/* LES 2 COLONNES DE CLASSEMENT */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* COLONNE 1 : MOTS FAIBLES */}
+                    <div
+                      onClick={() => {
+                        if (selectedWordId) handlePlaceWord(selectedWordId, 'weak');
+                      }}
+                      className={`rounded-3xl border-2 p-5 transition-all min-h-[260px] flex flex-col ${
+                        selectedWordId
+                          ? 'border-amber-500 bg-amber-50/70 cursor-pointer ring-4 ring-amber-100'
+                          : 'border-amber-300 bg-amber-50/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-amber-200">
+                        <div className="flex items-center gap-2">
+                          <span className="text-2xl">🌫️</span>
+                          <div>
+                            <h3 className="text-xl font-bold text-amber-950">Mots faibles (mots ordinaires)</h3>
+                            <p className="text-xs font-bold text-amber-800">10 mots à éviter ou préciser</p>
+                          </div>
+                        </div>
+                        <span className="px-3 py-1 rounded-full bg-amber-200 text-amber-950 font-extrabold text-sm">
+                          {weakColumnWords.length} / 10
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 content-start">
+                        {weakColumnWords.map((item) => {
+                          const isCorrect = item.category === 'weak';
+                          let badgeStyle = 'bg-white border-amber-300 text-slate-900';
+                          if (sortingChecked) {
+                            badgeStyle = isCorrect
+                              ? 'bg-emerald-100 border-emerald-500 text-emerald-950'
+                              : 'bg-rose-100 border-rose-500 text-rose-950';
+                          }
+
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRemovePlacement(item.id);
+                              }}
+                              title="Cliquer pour retirer ce mot de la colonne"
+                              className={`cursor-pointer px-3.5 py-2.5 rounded-xl border-2 font-extrabold text-base flex items-center justify-between gap-2 shadow-sm hover:opacity-85 transition-all ${badgeStyle}`}
+                            >
+                              <div className="min-w-0">
+                                <div className="truncate">{item.word}</div>
+                                {sortingChecked && isCorrect && (
+                                  <div className="text-xs font-bold text-emerald-800 truncate">
+                                    ↔ 💎 {item.pairWord}
+                                  </div>
+                                )}
+                              </div>
+                              <span className="text-sm shrink-0">
+                                {sortingChecked ? (isCorrect ? '🟢' : '🔴') : '✕'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* COLONNE 2 : MOTS-TRÉSORS */}
+                    <div
+                      onClick={() => {
+                        if (selectedWordId) handlePlaceWord(selectedWordId, 'rich');
+                      }}
+                      className={`rounded-3xl border-2 p-5 transition-all min-h-[260px] flex flex-col ${
+                        selectedWordId
+                          ? 'border-emerald-500 bg-emerald-50/70 cursor-pointer ring-4 ring-emerald-100'
+                          : 'border-emerald-300 bg-emerald-50/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-emerald-200">
+                        <div className="flex items-center gap-2">
+                          <span className="text-2xl">💎</span>
+                          <div>
+                            <h3 className="text-xl font-bold text-emerald-950">Mots-trésors (mots riches)</h3>
+                            <p className="text-xs font-bold text-emerald-800">10 mots précis et imagés</p>
+                          </div>
+                        </div>
+                        <span className="px-3 py-1 rounded-full bg-emerald-200 text-emerald-950 font-extrabold text-sm">
+                          {richColumnWords.length} / 10
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 content-start">
+                        {richColumnWords.map((item) => {
+                          const isCorrect = item.category === 'rich';
+                          let badgeStyle = 'bg-white border-emerald-300 text-slate-900';
+                          if (sortingChecked) {
+                            badgeStyle = isCorrect
+                              ? 'bg-emerald-100 border-emerald-500 text-emerald-950'
+                              : 'bg-rose-100 border-rose-500 text-rose-950';
+                          }
+
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRemovePlacement(item.id);
+                              }}
+                              title="Cliquer pour retirer ce mot de la colonne"
+                              className={`cursor-pointer px-3.5 py-2.5 rounded-xl border-2 font-extrabold text-base flex items-center justify-between gap-2 shadow-sm hover:opacity-85 transition-all ${badgeStyle}`}
+                            >
+                              <div className="min-w-0">
+                                <div className="truncate">💎 {item.word}</div>
+                                {sortingChecked && isCorrect && (
+                                  <div className="text-xs font-bold text-amber-800 truncate">
+                                    ↔ {item.pairWord}
+                                  </div>
+                                )}
+                              </div>
+                              <span className="text-sm shrink-0">
+                                {sortingChecked ? (isCorrect ? '🟢' : '🔴') : '✕'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ====================================================================
+                ONGLET 5 : DÉFI ÉCOLE — PRATIQUE GUIDÉE (QCM)
+                ==================================================================== */}
+            {activeTab === 'tab5' && (
+              <div className="max-w-4xl mx-auto animate-pop">
+                {!qcmFinished ? (
+                  <section className="bg-white rounded-3xl border-2 border-sky-200 p-5 sm:p-8 shadow-sm space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                      <div>
+                        <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-700">
+                          Pratique guidée • Contexte : École
+                        </span>
+                        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                          Défi des mots-trésors en classe
+                        </h2>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="px-3.5 py-1.5 rounded-xl bg-sky-100 text-sky-900 font-extrabold text-sm sm:text-base">
+                          Question {qcmIndex + 1} / {SCHOOL_QCM_QUESTIONS.length}
+                        </span>
+                        <span className="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-sm sm:text-base">
+                          Score : {qcmScore}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-5 space-y-3">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-sky-200 text-sky-900 text-xs sm:text-sm font-extrabold">
+                        🏫 {SCHOOL_QCM_QUESTIONS[qcmIndex].context}
+                      </div>
+                      <p className="text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed break-words">
+                        « {SCHOOL_QCM_QUESTIONS[qcmIndex].sentenceBefore}
+                        <span className="px-2.5 py-0.5 rounded-lg bg-amber-200 text-amber-950 underline decoration-wavy decoration-amber-600">
+                          {SCHOOL_QCM_QUESTIONS[qcmIndex].weakTarget}
+                        </span>
+                        {SCHOOL_QCM_QUESTIONS[qcmIndex].sentenceAfter} »
+                      </p>
+                    </div>
+
+                    <h3 className="text-lg sm:text-xl font-extrabold text-slate-800">
+                      {SCHOOL_QCM_QUESTIONS[qcmIndex].question}
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {SCHOOL_QCM_QUESTIONS[qcmIndex].options.map((opt) => {
+                        const isChosen = qcmSelectedOption && qcmSelectedOption.id === opt.id;
+                        let optionStyle = 'bg-slate-50 border-slate-200 hover:bg-sky-50 hover:border-sky-400 text-slate-900';
+
+                        if (qcmSelectedOption) {
+                          if (opt.isCorrect) {
+                            optionStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200';
+                          } else if (isChosen && !opt.isCorrect) {
+                            optionStyle = 'bg-rose-50 border-rose-500 text-rose-950';
+                          } else {
+                            optionStyle = 'bg-slate-50 border-slate-200 opacity-60';
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={Boolean(qcmSelectedOption)}
+                            onClick={() => handleQcmSelect(opt)}
+                            className={`p-4 sm:p-5 rounded-2xl border-2 font-extrabold text-lg sm:text-xl text-left transition-all flex items-center justify-between gap-3 ${optionStyle}`}
+                          >
+                            <span className="break-words">{opt.text}</span>
+                            {qcmSelectedOption && opt.isCorrect && <span className="text-2xl shrink-0">🟢</span>}
+                            {qcmSelectedOption && isChosen && !opt.isCorrect && <span className="text-2xl shrink-0">🔴</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setQcmShowHint((prev) => !prev)}
+                        className="px-4 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-sm sm:text-base border border-amber-300"
+                      >
+                        🟡 {qcmShowHint ? 'Masquer l’indice' : 'Besoin d’un indice ?'}
+                      </button>
+
+                      {qcmSelectedOption && (
+                        <button
+                          type="button"
+                          onClick={handleQcmNext}
+                          className="px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-base sm:text-lg shadow-md transition-all"
+                        >
+                          {qcmIndex < SCHOOL_QCM_QUESTIONS.length - 1 ? 'Suivant ➡️' : 'Voir mon bilan 🏆'}
+                        </button>
+                      )}
+                    </div>
+
+                    {qcmShowHint && (
+                      <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 font-semibold text-base animate-pop">
+                        🟡 <strong>Indice :</strong> {SCHOOL_QCM_QUESTIONS[qcmIndex].hint}
+                      </div>
+                    )}
+
+                    {qcmSelectedOption && (
+                      <div className={`p-4 sm:p-5 rounded-2xl border-2 font-bold text-base sm:text-lg animate-pop ${
+                        qcmSelectedOption.isCorrect
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                          : 'bg-rose-50 border-rose-400 text-rose-950'
+                      }`}>
+                        {qcmSelectedOption.isCorrect ? '🟢 Excellent ! ' : '🔴 Attention : '}
+                        {qcmSelectedOption.explanation}
+                      </div>
+                    )}
+                  </section>
+                ) : (
+                  <section className="bg-white rounded-3xl border-2 border-emerald-300 p-6 sm:p-10 shadow-md text-center space-y-6 animate-pop">
+                    <div className="text-6xl">🏆</div>
+                    <h2 className="text-2xl sm:text-4xl font-bold text-slate-900">
+                      Bravo pour votre travail d'enrichissement !
+                    </h2>
+                    <p className="text-lg sm:text-xl font-bold text-slate-700 max-w-2xl mx-auto">
+                      Vous avez obtenu <span className="text-emerald-700 font-extrabold">{qcmScore} / {SCHOOL_QCM_QUESTIONS.length}</span> au défi de l'école et récolté <span className="text-amber-700 font-extrabold">{totalTreasuresCount} mots-trésors</span> au total !
+                    </p>
+
+                    <div className="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 max-w-2xl mx-auto text-left space-y-2">
+                      <h3 className="font-extrabold text-indigo-950 text-lg">📌 À retenir pour ton prochain texte en écriture :</h3>
+                      <ul className="list-disc list-inside text-slate-700 font-semibold space-y-1">
+                        <li>Remplace les mots passe-partout (<em>être, avoir, chose, truc, affaire, faire, dire, aller</em>) par des mots précis.</li>
+                        <li>Demande-toi toujours : <strong>« Quelle image mentale mon lecteur va-t-il voir ? »</strong></li>
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-wrap justify-center gap-4 pt-2">
+                      <button
+                        type="button"
+                        onClick={handleQcmRestart}
+                        className="px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-base sm:text-lg shadow-md"
+                      >
+                        🔄 Refaire le Défi École
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('tab2')}
+                        className="px-6 py-3.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-950 font-extrabold text-base sm:text-lg border-2 border-purple-300"
+                      >
+                        🎃 Revoir l'histoire d'Halloween
+                      </button>
+                    </div>
+                  </section>
+                )}
+              </div>
+            )}
+          </main>
+
+          {/* PIED DE PAGE DISCRET */}
+          <footer className="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs sm:text-sm text-slate-500 font-semibold">
+            Capsule pédagogique interactive • Français 4e année (PFEQ) — Enrichir le vocabulaire (précision, sens et variété)
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
